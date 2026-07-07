@@ -1,0 +1,26 @@
+-- source: stg_gin_kr_submit_transfer_data  pk: gkt_code
+SELECT
+  gkt_code,
+  gkt_ref_no,
+  gkt_sale_url,
+  gtk_date,
+  gkt_pol_batch_no,
+  gkt_transferred,
+  gkt_kra_ref_code,
+  gkt_kra_receipt_ref,
+  gtk_time,
+  gkt_failed_status,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY gkt_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_gin_kr_submit_transfer_data') }}
+ORDER BY gkt_code, valid_from

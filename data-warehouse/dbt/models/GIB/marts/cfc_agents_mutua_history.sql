@@ -1,0 +1,21 @@
+-- source: stg_cfc_agents_mutua  pk: agtname
+SELECT
+  agtname,
+  cfcagtno,
+  agtdotted,
+  adv_date,
+  status,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY agtname ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_cfc_agents_mutua') }}
+ORDER BY agtname, valid_from

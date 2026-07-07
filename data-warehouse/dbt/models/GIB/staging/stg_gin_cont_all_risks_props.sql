@@ -1,0 +1,43 @@
+-- source: GIB.tq_gis.gin_cont_all_risks_props  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_title_contract') AS car_title_contract,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_site') AS car_site,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'car_cou_code') AS car_cou_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_town') AS car_town,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_principal') AS car_principal,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_contractor_name') AS car_contractor_name,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_subcont_name') AS car_subcont_name,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_engineer') AS car_engineer,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_cont_desc') AS car_cont_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_cntr_exp') AS car_cntr_exp,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_wrk_comm') AS car_wrk_comm,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_duration') AS car_duration,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_fin_date') AS car_fin_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_mntn_period') AS car_mntn_period,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_subcont_work') AS car_subcont_work,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_quake_intensity') AS car_quake_intensity,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_dsgn_std') AS car_dsgn_std,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_subsoil') AS car_subsoil,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_grnd_water') AS car_grnd_water,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_water_body') AS car_water_body,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_met_conditions') AS car_met_conditions,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_storm_hazard') AS car_storm_hazard,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'car_ipp_code') AS car_ipp_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'car_ipu_code') AS car_ipu_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_overtime') AS car_overtime,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'car_ot_indemnity_limit') AS car_ot_indemnity_limit,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_tpl')  AS car_tpl,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_tpl_policy') AS car_tpl_policy,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'car_tpl_indemnity_limit') AS car_tpl_indemnity_limit,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_existing_buildings') AS car_existing_buildings,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_existing_bldgs_insurance') AS car_existing_bldgs_insurance,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'car_bldgs_indemnity_limit') AS car_bldgs_indemnity_limit,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_bldgs_desc') AS car_bldgs_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'car_special_risks') AS car_special_risks,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_cont_all_risks_props'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

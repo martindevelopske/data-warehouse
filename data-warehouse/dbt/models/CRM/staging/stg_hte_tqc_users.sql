@@ -1,0 +1,43 @@
+-- source: CRM.tq_crm.hte_tqc_users  topic: CRM_tq_crm_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rn_')       AS rn_,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_activated_on') AS usr_activated_on,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_authorized_date') AS usr_authorized_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'usr_brn_code') AS usr_brn_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'usr_code')  AS usr_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'usr_cou_code') AS usr_cou_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_deactivated_on') AS usr_deactivated_on,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'usr_dep_code') AS usr_dep_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_dt_created') AS usr_dt_created,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_last_date') AS usr_last_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'usr_org_code') AS usr_org_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'usr_per_id') AS usr_per_id,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'usr_per_rank_id') AS usr_per_rank_id,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_pwd_changed') AS usr_pwd_changed,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'usr_twn_code') AS usr_twn_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_wef_dt') AS usr_wef_dt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_acct_mgr') AS usr_acct_mgr,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_activated_by') AS usr_activated_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_cell_phone_no') AS usr_cell_phone_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_created_by') AS usr_created_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_deleted') AS usr_deleted,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_email') AS usr_email,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_name') AS usr_name,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_other_phone_no') AS usr_other_phone_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_per_rank_sht_desc') AS usr_per_rank_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_personel_rank') AS usr_personel_rank,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_physical_addrs') AS usr_physical_addrs,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_postal_code') AS usr_postal_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_pwd')  AS usr_pwd,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_status') AS usr_status,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_tel')  AS usr_tel,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_type') AS usr_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_updated_by') AS usr_updated_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'usr_username') AS usr_username,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.CRM_tq_crm_reference
+WHERE source_table = 'hte_tqc_users'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

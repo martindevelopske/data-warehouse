@@ -1,0 +1,24 @@
+-- source: GIB.tq_gis.gin_binders_backup  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'bind_code') AS bind_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'bind_agnt_agent_code') AS bind_agnt_agent_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'bind_agnt_sht_desc') AS bind_agnt_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'bind_wef_date') AS bind_wef_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'bind_wet_date') AS bind_wet_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'bind_scl_code') AS bind_scl_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'bind_remarks') AS bind_remarks,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'bind_name') AS bind_name,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'bind_act_code') AS bind_act_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'bind_pro_code') AS bind_pro_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'bin_pro_sht_desc') AS bin_pro_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'bind_pro_sht_desc') AS bind_pro_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'bind_max_exposure') AS bind_max_exposure,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'bind_contract_doc') AS bind_contract_doc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'bind_new_bind_code') AS bind_new_bind_code,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_binders_backup'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

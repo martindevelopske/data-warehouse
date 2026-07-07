@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.gin_load_agn_web_risks  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_clnt_name') AS awrl_clnt_name,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_clnt_other_names') AS awrl_clnt_other_names,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_clnt_id_reg_no') AS awrl_clnt_id_reg_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_clnt_pin') AS awrl_clnt_pin,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_clnt_dob') AS awrl_clnt_dob,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_clnt_sms_tel') AS awrl_clnt_sms_tel,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_clnt_type') AS awrl_clnt_type,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'awrl_pol_batch_no') AS awrl_pol_batch_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_pol_policy_no') AS awrl_pol_policy_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_cur_symbol') AS awrl_cur_symbol,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_property_id') AS awrl_property_id,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_item_desc') AS awrl_item_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_wef') AS awrl_wef,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_wet') AS awrl_wet,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'awrl_value') AS awrl_value,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'awrl_endos_diff_amt') AS awrl_endos_diff_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'awrl_comm_rate') AS awrl_comm_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'awrl_comm_endos_diff_amt') AS awrl_comm_endos_diff_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'awrl_prp_code') AS awrl_prp_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'awrl_sec_scl_code') AS awrl_sec_scl_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_covt_sht_desc') AS awrl_covt_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'awrl_ipu_code') AS awrl_ipu_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_pol_ren_endos_no') AS awrl_pol_ren_endos_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'awrl_prev_ipu_code') AS awrl_prev_ipu_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_ins_pol_policy_no') AS awrl_ins_pol_policy_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ins_clnt_sht_desc') AS ins_clnt_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'comments1') AS comments1,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'comments2') AS comments2,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'risk_noteno') AS risk_noteno,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_prev_lapsed_policy_no') AS awrl_prev_lapsed_policy_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'awrl_tran_date') AS awrl_tran_date,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_load_agn_web_risks'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

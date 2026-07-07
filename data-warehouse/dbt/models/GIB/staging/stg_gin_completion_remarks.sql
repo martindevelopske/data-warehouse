@@ -1,0 +1,14 @@
+-- source: GIB.tq_gis.gin_completion_remarks  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'crm_code')  AS crm_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'crm_remark') AS crm_remark,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'crm_remark_type') AS crm_remark_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'crm_applicable_area') AS crm_applicable_area,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'crm_title') AS crm_title,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_completion_remarks'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

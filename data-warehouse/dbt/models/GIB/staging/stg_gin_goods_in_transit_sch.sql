@@ -1,0 +1,41 @@
+-- source: GIB.tq_gis.gin_goods_in_transit_sch  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'gits_code') AS gits_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'gits_ipu_code') AS gits_ipu_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_goods_desc') AS gits_goods_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_valuation_basis') AS gits_valuation_basis,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_transit_mode') AS gits_transit_mode,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_liab_any_vehicle') AS gits_liab_any_vehicle,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_liab_any_consignment') AS gits_liab_any_consignment,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_estimated_annual_carry') AS gits_estimated_annual_carry,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_protective_appliance') AS gits_protective_appliance,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_excess') AS gits_excess,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_territory') AS gits_territory,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_est_annual_carry') AS gits_est_annual_carry,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'gits_excess_min') AS gits_excess_min,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_transporters_dtls') AS gits_transporters_dtls,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_limit_name') AS gits_limit_name,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_other_liab_limits') AS gits_other_liab_limits,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_limit_name2') AS gits_limit_name2,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_other_liab_limits2') AS gits_other_liab_limits2,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_limit_name3') AS gits_limit_name3,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_other_liab_limits3') AS gits_other_liab_limits3,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'gits_qr_code') AS gits_qr_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'gits_qsr_code') AS gits_qsr_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_cover_remarks') AS gits_cover_remarks,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_cover_scope') AS gits_cover_scope,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_limit_name4') AS gits_limit_name4,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_other_liab_limits4') AS gits_other_liab_limits4,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_limit_name5') AS gits_limit_name5,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_other_liab_limits5') AS gits_other_liab_limits5,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_limit_name6') AS gits_limit_name6,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_limit_name7') AS gits_limit_name7,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_other_liab_limits6') AS gits_other_liab_limits6,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gits_other_liab_limits7') AS gits_other_liab_limits7,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_goods_in_transit_sch'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

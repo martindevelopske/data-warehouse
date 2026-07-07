@@ -1,0 +1,23 @@
+-- source: stg_gin_risk_excess  pk: re_ipu_code
+SELECT
+  re_ipu_code,
+  re_excess_rate,
+  re_excess_type,
+  re_excess_rate_type,
+  re_excess_min,
+  re_excess_max,
+  re_comments,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY re_ipu_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_gin_risk_excess') }}
+ORDER BY re_ipu_code, valid_from

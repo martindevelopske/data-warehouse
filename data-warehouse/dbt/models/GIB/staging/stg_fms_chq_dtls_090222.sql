@@ -1,0 +1,41 @@
+-- source: GIB.tq_gis.fms_chq_dtls_090222  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_no')    AS cdt_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_cqr_no') AS cdt_cqr_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_amount') AS cdt_amount,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cdt_narrative') AS cdt_narrative,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cdt_crt_acc_number') AS cdt_crt_acc_number,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_crt_acc_org_code') AS cdt_crt_acc_org_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_brh_code') AS cdt_brh_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cdt_dr_cr') AS cdt_dr_cr,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_fms_amount') AS cdt_fms_amount,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cdt_fms_remarks') AS cdt_fms_remarks,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_cdt_no') AS cdt_cdt_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cdt_vatable') AS cdt_vatable,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_vat_rate') AS cdt_vat_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_vat_amount') AS cdt_vat_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_initial_amount') AS cdt_initial_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_itfc_ref3') AS cdt_itfc_ref3,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_ccb_code') AS cdt_ccb_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_whtax_rate') AS cdt_whtax_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_wht_no') AS cdt_wht_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_whtax_amount') AS cdt_whtax_amount,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cdt_whtax_applicable') AS cdt_whtax_applicable,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_esc_code') AS cdt_esc_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cdt_auto_apport') AS cdt_auto_apport,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_div_code') AS cdt_div_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cdt_type') AS cdt_type,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_sbu_code') AS cdt_sbu_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_location_code') AS cdt_location_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_prod_code') AS cdt_prod_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_prod_source') AS cdt_prod_source,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_txg_id') AS cdt_txg_id,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_tx_parent_no') AS cdt_tx_parent_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cdt_ctd_no') AS cdt_ctd_no,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'fms_chq_dtls_090222'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

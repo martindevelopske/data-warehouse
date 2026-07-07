@@ -1,0 +1,42 @@
+-- source: CRM.tq_crm.tqc_emaillife_messages  topic: CRM_tq_crm_low
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_code') AS email_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_sys_code') AS email_sys_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_sys_module') AS email_sys_module,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_clnt_code') AS email_clnt_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_agn_code') AS email_agn_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_pol_code') AS email_pol_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_pol_no') AS email_pol_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_clm_no') AS email_clm_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_quot_code') AS email_quot_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_address') AS email_address,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_subj') AS email_subj,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_msg') AS email_msg,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_status') AS email_status,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_prepared_by') AS email_prepared_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_prepared_date') AS email_prepared_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_send_date') AS email_send_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_from') AS email_from,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_usr_code') AS email_usr_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_sent_response') AS email_sent_response,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_quot_no') AS email_quot_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_sender_addres') AS email_sender_addres,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_to_send_date') AS email_to_send_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_to_send_dt') AS email_to_send_dt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_html_msg') AS email_html_msg,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_is_html') AS email_is_html,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_cc_mail') AS email_cc_mail,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_rpt_code') AS email_rpt_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_endr_code') AS email_endr_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_prod_code') AS email_prod_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_date_from') AS email_date_from,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_date_to') AS email_date_to,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'email_reg_id_no') AS email_reg_id_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sms_delivery_status') AS sms_delivery_status,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.CRM_tq_crm_low
+WHERE source_table = 'tqc_emaillife_messages'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

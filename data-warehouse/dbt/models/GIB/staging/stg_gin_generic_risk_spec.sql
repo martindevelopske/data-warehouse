@@ -1,0 +1,42 @@
+-- source: GIB.tq_gis.gin_generic_risk_spec  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'gens_code') AS gens_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'gens_ipu_code') AS gens_ipu_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'gens_ipp_code') AS gens_ipp_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col1') AS gens_col1,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col2') AS gens_col2,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col3') AS gens_col3,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col4') AS gens_col4,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col5') AS gens_col5,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col6') AS gens_col6,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col7') AS gens_col7,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col8') AS gens_col8,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col9') AS gens_col9,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col10') AS gens_col10,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col11') AS gens_col11,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col12') AS gens_col12,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col13') AS gens_col13,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col14') AS gens_col14,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col15') AS gens_col15,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col16') AS gens_col16,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col17') AS gens_col17,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col18') AS gens_col18,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col19') AS gens_col19,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col20') AS gens_col20,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col21') AS gens_col21,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col22') AS gens_col22,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col23') AS gens_col23,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col24') AS gens_col24,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col25') AS gens_col25,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col26') AS gens_col26,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col27') AS gens_col27,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col28') AS gens_col28,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col29') AS gens_col29,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gens_col30') AS gens_col30,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_generic_risk_spec'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

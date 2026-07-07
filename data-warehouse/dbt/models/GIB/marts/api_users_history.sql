@@ -1,0 +1,20 @@
+-- source: stg_api_users  pk: user_id
+SELECT
+  user_id,
+  user_username,
+  user_password,
+  user_role_id,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY user_id ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_api_users') }}
+ORDER BY user_id, valid_from

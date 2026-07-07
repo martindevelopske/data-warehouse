@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.gin_agents  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agnt_agent_code') AS agnt_agent_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_sht_desc') AS agnt_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agnt_brn_code') AS agnt_brn_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agnt_act_code') AS agnt_act_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agnt_agent_commission') AS agnt_agent_commission,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_credit_allowed') AS agnt_credit_allowed,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agnt_agent_wht_tax') AS agnt_agent_wht_tax,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_acc_no') AS agnt_acc_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_print_dbnote') AS agnt_print_dbnote,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_status') AS agnt_status,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_comm_allowed') AS agnt_comm_allowed,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agnt_parent_agnt_code') AS agnt_parent_agnt_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agnt_credit_period') AS agnt_credit_period,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_date_created') AS agnt_date_created,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_status_eff_date') AS agnt_status_eff_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_created_by') AS agnt_created_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_checked') AS agnt_checked,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_check_date') AS agnt_check_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_checked_by') AS agnt_checked_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_comm_status_dt') AS agnt_comm_status_dt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_comm_stat_eff_dt') AS agnt_comm_stat_eff_dt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agnt_comm_reserve_rate') AS agnt_comm_reserve_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agnt_annual_budget') AS agnt_annual_budget,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_comp_comm_arrears') AS agnt_comp_comm_arrears,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agnt_reg_code') AS agnt_reg_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_contact_person') AS agnt_contact_person,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_contact_title') AS agnt_contact_title,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_old_sys_agnt_code') AS agnt_old_sys_agnt_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agnt_bbr_code') AS agnt_bbr_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agnt_bbr_swift_code') AS agnt_bbr_swift_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agnt_mobile_phone') AS agnt_mobile_phone,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_agents'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

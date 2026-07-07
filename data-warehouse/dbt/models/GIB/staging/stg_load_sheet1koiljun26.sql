@@ -1,0 +1,43 @@
+-- source: GIB.tq_gis.load_sheet1koiljun26  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_current_polic') AS orient_current_polic,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_current_class') AS orient_current_class,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_current_clien') AS orient_current_clien,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_details') AS orient_details,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_current_agenc') AS orient_current_agenc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_from') AS orient_from,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_to') AS orient_to,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_renewal') AS orient_renewal,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_stamp') AS orient_stamp,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_training_levy') AS orient_training_levy,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_phcf') AS orient_phcf,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_sum_insured') AS orient_sum_insured,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_premium') AS orient_premium,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_name_of_insur') AS orient_name_of_insur,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_status') AS orient_status,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_new_branch_co') AS orient_new_branch_co,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_new_class_cod') AS orient_new_class_cod,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_new_policy_nu') AS orient_new_policy_nu,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'orient_new_agency_co') AS orient_new_agency_co,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'a_pol_agnt_agent_code') AS a_pol_agnt_agent_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'a_agnt_sht_desc') AS a_agnt_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'load')     AS load,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'load_remarks') AS load_remarks,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'a_pol_brn_code') AS a_pol_brn_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'a_pol_brn_sht_desc') AS a_pol_brn_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'a_pol_pro_code') AS a_pol_pro_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'a_pro_sht_desc') AS a_pro_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'a_pol_prp_code') AS a_pol_prp_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'a_pol_prp_sht_desc') AS a_pol_prp_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'uwcalc')   AS uwcalc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'poltype')  AS poltype,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'loaded')   AS loaded,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_cur_code') AS pol_cur_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_cur_symbol') AS pol_cur_symbol,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'load_sheet1koiljun26'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

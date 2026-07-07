@@ -1,0 +1,41 @@
+-- source: GIB.tq_gis.gin_adminstration_fee  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_code')  AS adf_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_policy_applicable') AS adf_policy_applicable,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_pol_policy_no') AS adf_pol_policy_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_wef')  AS adf_wef,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_wet')  AS adf_wet,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_amount') AS adf_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_whtx_amt') AS adf_whtx_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_net_amount') AS adf_net_amount,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_paid') AS adf_paid,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_remarks') AS adf_remarks,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_date') AS adf_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_prepared_by') AS adf_prepared_by,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_clnt_code') AS adf_clnt_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_whtx_rate') AS adf_whtx_rate,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_authorised') AS adf_authorised,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_auth_by') AS adf_auth_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_ref_no') AS adf_ref_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_payment_date') AS adf_payment_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_disc_rate') AS adf_disc_rate,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_tran_type') AS adf_tran_type,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_ggt_trans_no') AS adf_ggt_trans_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_current_status') AS adf_current_status,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_prev_adf_code') AS adf_prev_adf_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_exch_rate_fixed') AS adf_exch_rate_fixed,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_cur_symbol') AS adf_cur_symbol,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_cur_rate') AS adf_cur_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_cur_code') AS adf_cur_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_clna_code') AS adf_clna_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'adf_brn_code') AS adf_brn_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_brn_sht_desc') AS adf_brn_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_type') AS adf_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adf_transaction_type') AS adf_transaction_type,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_adminstration_fee'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

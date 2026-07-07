@@ -1,0 +1,65 @@
+-- source: stg_gin_policy_risk_treaty_reg  pk: trtrg_code
+SELECT
+  trtrg_code,
+  trtrg_ptotr_code,
+  trtrg_pr_code,
+  trtrg_rskrg_code,
+  trtrg_rei_code,
+  trtrg_trt_code,
+  trtrg_ta_code,
+  trtrg_as_code,
+  trtrg_risk_cur_code,
+  trtrg_trt_cur_code,
+  trtrg_exch_rate,
+  trtrg_trt_si_pcur,
+  trtrg_trt_si_tcur,
+  trtrg_trt_prem_pcur,
+  trtrg_trt_prem_tcur,
+  trtrg_trt_share,
+  trtrg_trt_sht_desc,
+  trtrg_rate,
+  trtrg_trt_comm_pcur,
+  trtrg_trt_comm_tcur,
+  trtrg_cession_pct,
+  trtrg_uwyr,
+  trtrg_ipu_code,
+  trtrg_pol_batch_no,
+  trtrg_risk_cur_symbol,
+  trtrg_trt_cur_symbol,
+  trtrg_prem_tax_pcur,
+  trtrg_prem_tax_tcur,
+  trtrg_trs_code,
+  trtrg_trs_sht_desc,
+  trtrg_rate_type,
+  trtrg_remarks,
+  trtrg_ggt_tran_no,
+  trtrg_tran_type,
+  trtrg_rprem_tax_pcur,
+  trtrg_prrd_code,
+  trtrg_comm_rate,
+  trtrg_auth_dt,
+  trtrg_rprem_tax_tcur,
+  trtrg_earthqke_prem,
+  trtrg_earthqke_comm_rate,
+  trtrg_earthqke_comm,
+  trtrg_net_less_eq_comm,
+  trtrg_net_less_eq_prem,
+  trtrg_ctl_code,
+  trtrg_refund_rprem_tax,
+  trtrg_refund_prem_tax,
+  trtrg_co_rprem_tax_pcur,
+  trtrg_co_rprem_tax_tcur,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY trtrg_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_gin_policy_risk_treaty_reg') }}
+ORDER BY trtrg_code, valid_from

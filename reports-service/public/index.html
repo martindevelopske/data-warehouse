@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reports — GIB Data Warehouse</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink:    #1a1a2e;
+      --muted:  #5a6070;
+      --border: #d8dce6;
+      --bg:     #f5f7fa;
+      --card:   #ffffff;
+      --policy-accent:    #1a4fa0;
+      --quotation-accent: #0f6b5c;
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+    /* ── top bar ── */
+    .topbar { background: var(--ink); color: #fff; padding: 0 32px; height: 52px; display: flex; align-items: center; gap: 16px; }
+    .topbar h1 { font-size: 16px; font-weight: 700; }
+    .topbar span { font-size: 12px; opacity: 0.5; }
+
+    /* ── tabs ── */
+    .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); background: var(--card); padding: 0 32px; }
+    .tab { padding: 14px 20px; font-size: 14px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; color: var(--muted); transition: color 0.15s, border-color 0.15s; }
+    .tab.active.policy    { color: var(--policy-accent);    border-color: var(--policy-accent); }
+    .tab.active.quotation { color: var(--quotation-accent); border-color: var(--quotation-accent); }
+    .tab:not(.active):hover { color: var(--ink); }
+
+    /* ── main layout ── */
+    .main { display: flex; height: calc(100vh - 52px - 50px); }
+
+    /* ── sidebar ── */
+    .sidebar { width: 340px; flex-shrink: 0; border-right: 1px solid var(--border); background: var(--card); display: flex; flex-direction: column; }
+    .sidebar-top { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .search { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; outline: none; }
+    .search:focus { border-color: var(--policy-accent); }
+    .count { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+    .list { flex: 1; overflow-y: auto; }
+    .list-item { padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; }
+    .list-item:hover { background: var(--bg); }
+    .list-item.active { background: #eff6ff; border-left: 3px solid var(--policy-accent); }
+    .list-item.active.quotation-item { background: #f0faf7; border-left-color: var(--quotation-accent); }
+    .list-item-title { font-size: 13px; font-weight: 600; }
+    .list-item-sub   { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; gap: 12px; }
+    .badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 10px; font-weight: 600; }
+    .badge-blue   { background: #dbeafe; color: var(--policy-accent); }
+    .badge-green  { background: #dcfce7; color: #1a7a4a; }
+    .badge-yellow { background: #fef9c3; color: #b45309; }
+    .badge-red    { background: #fee2e2; color: #b91c1c; }
+    .badge-purple { background: #ede9fe; color: #6b21a8; }
+    .badge-gray   { background: var(--border); color: var(--muted); }
+
+    /* ── content frame ── */
+    .content { flex: 1; overflow: hidden; }
+    .content iframe { width: 100%; height: 100%; border: none; }
+    .placeholder {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100%; gap: 12px; color: var(--muted);
+    }
+    .placeholder .icon { font-size: 48px; opacity: 0.3; }
+    .placeholder p { font-size: 14px; }
+
+    .loading { text-align: center; padding: 40px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>GIB Reports</h1>
+  <span>Data Warehouse</span>
+</div>
+
+<div class="tabs">
+  <div class="tab active policy" data-type="policies" onclick="switchTab('policies', this)">Policies</div>
+  <div class="tab quotation" data-type="quotations" onclick="switchTab('quotations', this)">Quotations</div>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-top">
+      <input class="search" id="search" placeholder="Search…" oninput="filterList()" />
+      <div class="count" id="count">Loading…</div>
+    </div>
+    <div class="list" id="list"><div class="loading">Loading…</div></div>
+  </div>
+  <div class="content" id="content">
+    <div class="placeholder">
+      <div class="icon">📄</div>
+      <p>Select a record to view the report</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentType = 'policies'
+  let allItems    = []
+  let activeEl    = null
+
+  async function switchTab(type, el) {
+    currentType = type
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+    el.classList.add('active')
+    document.getElementById('search').value = ''
+    document.getElementById('content').innerHTML = `
+      <div class="placeholder"><div class="icon">📄</div><p>Select a record to view the report</p></div>`
+    activeEl = null
+    await loadList(type)
+  }
+
+  async function loadList(type) {
+    document.getElementById('list').innerHTML = '<div class="loading">Loading…</div>'
+    document.getElementById('count').textContent = 'Loading…'
+    const data = await fetch(`/api/${type}`).then(r => r.json())
+    allItems = data
+    renderList(data)
+  }
+
+  function filterList() {
+    const q = document.getElementById('search').value.toLowerCase()
+    renderList(q ? allItems.filter(r => JSON.stringify(r).toLowerCase().includes(q)) : allItems)
+  }
+
+  function statusBadge(status) {
+    const map = {
+      A:  ['Active',    'badge-green'],
+      RN: ['Renewed',   'badge-blue'],
+      C:  ['Cancelled', 'badge-red'],
+      L:  ['Lapsed',    'badge-yellow'],
+      X:  ['Expired',   'badge-gray'],
+      Draft:     ['Draft',     'badge-purple'],
+      Confirmed: ['Confirmed', 'badge-green'],
+    }
+    const [label, cls] = map[status] ?? [status ?? '—', 'badge-gray']
+    return `<span class="badge ${cls}">${label}</span>`
+  }
+
+  function renderList(items) {
+    document.getElementById('count').textContent = `${items.length} records`
+    if (!items.length) {
+      document.getElementById('list').innerHTML = '<div class="loading">No records found</div>'
+      return
+    }
+    const isPolicies = currentType === 'policies'
+    document.getElementById('list').innerHTML = items.map((r, i) => {
+      if (isPolicies) {
+        return `<div class="list-item" onclick="openReport(${i}, this)" data-index="${i}">
+          <div class="list-item-title">${r.policy_no}</div>
+          <div class="list-item-sub">
+            ${statusBadge(r.status)}
+            <span>${r.branch ?? ''}</span>
+            <span>${r.currency} ${Number(r.premium).toLocaleString()}</span>
+            <span style="margin-left:auto">${(r.wef ?? '').substring(0,10)}</span>
+          </div>
+        </div>`
+      } else {
+        return `<div class="list-item quotation-item" onclick="openReport(${i}, this)" data-index="${i}">
+          <div class="list-item-title">Quot ${r.quot_no}</div>
+          <div class="list-item-sub">
+            ${statusBadge(r.status)}
+            <span>${r.currency} ${Number(r.premium).toLocaleString()}</span>
+            <span>${r.agent ?? ''}</span>
+            <span style="margin-left:auto">${(r.cover_from ?? '').substring(0,10)}</span>
+          </div>
+        </div>`
+      }
+    }).join('')
+  }
+
+  function openReport(index, el) {
+    if (activeEl) activeEl.classList.remove('active')
+    el.classList.add('active')
+    activeEl = el
+
+    const r = allItems[index]
+    const url = currentType === 'policies'
+      ? `/report/policy/${r.policy_no}`
+      : `/report/quotation/${r.id}`
+
+    document.getElementById('content').innerHTML =
+      `<iframe src="${url}" title="Report"></iframe>`
+  }
+
+  loadList('policies')
+</script>
+</body>
+</html>

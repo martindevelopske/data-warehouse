@@ -1,0 +1,43 @@
+-- source: GIB.tq_gis.fms_voucb_180124  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_no')    AS vcb_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_btc_prd_period') AS vcb_btc_prd_period,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_btc_prd_brh_code') AS vcb_btc_prd_brh_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_btc_prd_yer_year') AS vcb_btc_prd_yer_year,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_btc_no') AS vcb_btc_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_cur_code') AS vcb_cur_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_type') AS vcb_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_dt')   AS vcb_dt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_status') AS vcb_status,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_description') AS vcb_description,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_ref')  AS vcb_ref,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_raised_by') AS vcb_raised_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_raised_on') AS vcb_raised_on,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_passed_by') AS vcb_passed_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_passed_on') AS vcb_passed_on,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_chq_no') AS vcb_chq_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_chq_dt') AS vcb_chq_dt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_currate') AS vcb_currate,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_mode') AS vcb_mode,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_code') AS vcb_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_reversed') AS vcb_reversed,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_fixed_exch_rate') AS vcb_fixed_exch_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_fixed_exch_cur_rate') AS vcb_fixed_exch_cur_rate,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_reversal_status') AS vcb_reversal_status,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_reversal_vcb_no') AS vcb_reversal_vcb_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_btt_code') AS vcb_btt_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_source_bct_code') AS vcb_source_bct_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_transfer_amount') AS vcb_transfer_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_vcb_no') AS vcb_vcb_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_itfc_trans_code') AS vcb_itfc_trans_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_itfc_ref3') AS vcb_itfc_ref3,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_vouch_status') AS vcb_vouch_status,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vcb_auth_by') AS vcb_auth_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vcb_reject_reason') AS vcb_reject_reason,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'fms_voucb_180124'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

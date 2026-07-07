@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.api_web_sect_rec  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_id')    AS pil_id,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_code')  AS pil_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_web_ipu_code') AS pil_web_ipu_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_sect_code') AS pil_sect_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pil_sect_sht_desc') AS pil_sect_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_calc_group') AS pil_calc_group,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_limit_amt') AS pil_limit_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_prem_rate') AS pil_prem_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_prem_amt') AS pil_prem_amt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pil_rate_type') AS pil_rate_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pil_sect_type') AS pil_sect_type,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_min_premium') AS pil_min_premium,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pil_comment') AS pil_comment,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_multiplier_rate') AS pil_multiplier_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_multiplier_div_factor') AS pil_multiplier_div_factor,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_annual_premium') AS pil_annual_premium,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_rate_div_fact') AS pil_rate_div_fact,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pil_compute') AS pil_compute,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pil_dual_basis') AS pil_dual_basis,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_prem_accumulation') AS pil_prem_accumulation,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pil_declaration_section') AS pil_declaration_section,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_free_limit_amt') AS pil_free_limit_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_limit_prd') AS pil_limit_prd,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_gis_ipu_code') AS pil_gis_ipu_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pil_prorata_full') AS pil_prorata_full,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pil_row_num') AS pil_row_num,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pil_desc') AS pil_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pil_si_limit_type') AS pil_si_limit_type,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_si_rate') AS pil_si_rate,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pil_cover_type') AS pil_cover_type,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pil_ipu_id') AS pil_ipu_id,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'api_web_sect_rec'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

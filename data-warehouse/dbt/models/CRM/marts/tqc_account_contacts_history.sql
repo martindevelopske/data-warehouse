@@ -1,0 +1,68 @@
+-- source: stg_tqc_account_contacts  pk: accc_code
+SELECT
+  accc_code,
+  accc_name,
+  accc_other_names,
+  accc_dob,
+  accc_tel,
+  accc_email_addr,
+  accc_sms_tel,
+  accc_username,
+  accc_pwd,
+  accc_login_allowed,
+  accc_pwd_changed,
+  accc_pwd_reset,
+  accc_dt_created,
+  accc_status,
+  accc_login_attempts,
+  accc_personel_rank,
+  accc_last_login_date,
+  accc_created_by,
+  accc_acc_code,
+  accc_acc_type,
+  accc_agn_code,
+  accc_sys_code,
+  accc_tsp_code,
+  accc_tsa_code,
+  accc_reset_code,
+  accc_new_user,
+  accc_usr_code,
+  accc_id_number,
+  accc_sub_agn_code,
+  accc_token,
+  accc_user_type,
+  accc_web_pwd,
+  accc_pwd_reset_allowed,
+  accc_agn_creation_flag,
+  accc_pwd_reset_id,
+  accc_send_activation_link,
+  accc_reset_expires_at,
+  accc_token_expires_at,
+  acc_agn_creation_flag,
+  accc_account_expires_on,
+  accc_license_applicable,
+  accc_license_expires_on,
+  accc_license_expiry_next_notice_date,
+  accc_license_updated_on,
+  accc_password_expires_on,
+  accc_aims_agn_code,
+  accc_aims_blacklisted,
+  accc_aims_brn_number,
+  accc_aims_pin_number,
+  accc_fetched_from_aims,
+  accc_password_reminder_sent_on,
+  accc_row_num,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY accc_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_tqc_account_contacts') }}
+ORDER BY accc_code, valid_from

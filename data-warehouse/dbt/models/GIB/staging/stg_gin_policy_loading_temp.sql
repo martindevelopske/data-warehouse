@@ -1,0 +1,42 @@
+-- source: GIB.tq_gis.gin_policy_loading_temp  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_policy_no') AS pol_policy_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_pro_code') AS pol_pro_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_cover_from') AS pol_cover_from,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_cover_to') AS pol_cover_to,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_currency') AS pol_currency,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_coinsurance') AS pol_coinsurance,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_coins_leader') AS pol_coins_leader,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coins_pct') AS coins_pct,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_inception_date') AS pol_inception_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_client_code') AS pol_client_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_agent_code') AS pol_agent_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_policy_status') AS pol_policy_status,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_pol_renewable') AS pol_pol_renewable,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_renewal_date') AS pol_renewal_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_insured1') AS pol_insured1,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_title') AS pol_title,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_insured2') AS pol_insured2,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_risk_prop_id') AS pol_risk_prop_id,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_sub_class_code') AS pol_sub_class_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_cover_type') AS pol_cover_type,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pol_sum_insured') AS pol_sum_insured,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pol_gross_prem') AS pol_gross_prem,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pol_fap')   AS pol_fap,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_fucultative') AS pol_fucultative,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_posted_by') AS pol_posted_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_posted_on') AS pol_posted_on,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_branch') AS pol_branch,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_gender') AS pol_gender,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_agent_code2') AS pol_agent_code2,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_address1') AS pol_address1,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_address2') AS pol_address2,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_address3') AS pol_address3,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pol_id')    AS pol_id,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_policy_loading_temp'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

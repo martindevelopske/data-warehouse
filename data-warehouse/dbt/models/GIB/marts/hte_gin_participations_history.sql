@@ -1,0 +1,68 @@
+-- source: stg_hte_gin_participations  pk: rn_
+SELECT
+  rn_,
+  part_acpr_code,
+  part_agnt_agent_code,
+  part_as_code,
+  part_cede_rate,
+  part_code,
+  part_comm_amt_pcur,
+  part_comm_amt_tcur,
+  part_comm_net_ptax_pcur,
+  part_comm_net_ptax_tcur,
+  part_fiscal_year,
+  part_ggt_tran_no,
+  part_ipu_code,
+  part_mgt_fee_pcur,
+  part_mgt_fee_tcur,
+  part_pol_batch_no,
+  part_pol_cur_code,
+  part_prem_amt_pcur,
+  part_prem_amt_tcur,
+  part_prem_tax_pcur,
+  part_prem_tax_tcur,
+  part_prev_cede_rate,
+  part_prev_com,
+  part_prrd_code,
+  part_ptotr_code,
+  part_refund_comm,
+  part_refund_mgt_fee,
+  part_refund_prem,
+  part_refund_prem_tax,
+  part_refund_rprem_tax,
+  part_rei_code,
+  part_rprem_tax_pcur,
+  part_rprem_tax_tcur,
+  part_scl_code,
+  part_si_amt_pcur,
+  part_si_amt_tcur,
+  part_ta_code,
+  part_trpa_code,
+  part_trs_code,
+  part_trt_code,
+  part_trt_prem_tax_pcur,
+  part_uwyr,
+  part_acc_posted,
+  part_acpr_sht_desc,
+  part_agnt_sht_desc,
+  part_pol_cur_symbol,
+  part_pol_policy_no,
+  part_pol_ren_endos_no,
+  part_tran_type,
+  part_trpa_rei_prem_taxable,
+  part_trs_sht_desc,
+  part_trt_sht_desc,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY rn_ ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_hte_gin_participations') }}
+ORDER BY rn_, valid_from

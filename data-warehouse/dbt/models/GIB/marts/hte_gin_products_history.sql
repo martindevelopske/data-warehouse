@@ -1,0 +1,68 @@
+-- source: stg_hte_gin_products  pk: rn_
+SELECT
+  rn_,
+  pro_accomodation,
+  pro_autopost_rein,
+  pro_code,
+  pro_commission_rate,
+  pro_default,
+  pro_earthquake,
+  pro_edit_pol_no,
+  pro_endos_min_prem,
+  pro_expiry_period,
+  pro_gen_cover_note,
+  pro_installment_allowed,
+  pro_insured_accum_limit,
+  pro_marine,
+  pro_max_extensions,
+  pro_min_prem,
+  pro_minimum_sub_classes_no,
+  pro_moto_verfy,
+  pro_mult_class,
+  pro_new_pro_code,
+  pro_open_cover,
+  pro_open_policy_allowed,
+  pro_order,
+  pro_pin_required,
+  pro_policy_accum_limit,
+  pro_policy_code_pages,
+  pro_policy_doc_pages,
+  pro_prg_code,
+  pro_prgs_code,
+  pro_renewable,
+  pro_schedule_order,
+  pro_shed_chk,
+  pro_show_fap,
+  pro_show_si,
+  pro_stp,
+  pro_web_show,
+  pro_clm_scr_code,
+  pro_prop_scr_code,
+  pro_claim_prefix,
+  pro_policy_prefix,
+  pro_wef,
+  pro_wet,
+  pro_ext_map_code,
+  pro_interface_type,
+  pro_prereq_pro_sht_desc,
+  pro_sht_desc,
+  pro_type,
+  pro_unwr_scr_code,
+  pro_desc,
+  pro_sht_name,
+  pro_policy_word_doc,
+  pro_web_details,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY rn_ ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_hte_gin_products') }}
+ORDER BY rn_, valid_from

@@ -1,0 +1,16 @@
+-- source: CRM.tq_crm.tqc_source_funds  topic: CRM_tq_crm_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'sou_code')  AS sou_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sou_name') AS sou_name,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sou_created_by') AS sou_created_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sou_created_date') AS sou_created_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sou_modified_by') AS sou_modified_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sou_modified_date') AS sou_modified_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'sou_org_code') AS sou_org_code,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.CRM_tq_crm_reference
+WHERE source_table = 'tqc_source_funds'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

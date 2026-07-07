@@ -1,0 +1,21 @@
+-- source: stg_modules  pk: mod_code
+SELECT
+  mod_code,
+  mod_type,
+  mod_name,
+  mod_desc,
+  mod_menu_parent_name,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY mod_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_modules') }}
+ORDER BY mod_code, valid_from

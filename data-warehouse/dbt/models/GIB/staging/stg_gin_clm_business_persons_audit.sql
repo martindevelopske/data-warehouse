@@ -1,0 +1,43 @@
+-- source: GIB.tq_gis.gin_clm_business_persons_audit  topic: GIB_tq_gis_low
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'acbp_code') AS acbp_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_id_no_old') AS acbp_id_no_old,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_id_no_new') AS acbp_id_no_new,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_address_old') AS acbp_address_old,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_address_new') AS acbp_address_new,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'acbp_tel_old') AS acbp_tel_old,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'acbp_tel_new') AS acbp_tel_new,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_mobile_no_old') AS acbp_mobile_no_old,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_mobile_no_new') AS acbp_mobile_no_new,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_email_old') AS acbp_email_old,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_email_new') AS acbp_email_new,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_type_old') AS acbp_type_old,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_type_new') AS acbp_type_new,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_zip_old') AS acbp_zip_old,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_zip_new') AS acbp_zip_new,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_town_old') AS acbp_town_old,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_town_new') AS acbp_town_new,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'acbp_cou_code_new') AS acbp_cou_code_new,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'acbp_cou_code_old') AS acbp_cou_code_old,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_name_old') AS acbp_name_old,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_name_new') AS acbp_name_new,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acpb_pin_old') AS acpb_pin_old,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acpb_pin_new') AS acpb_pin_new,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'acbp_bbr_code_old') AS acbp_bbr_code_old,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'acbp_bbr_code_new') AS acbp_bbr_code_new,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_bank_acc_no_old') AS acbp_bank_acc_no_old,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_bank_acc_no_new') AS acbp_bank_acc_no_new,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'acbp_bbr_swift_code_old') AS acbp_bbr_swift_code_old,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'acbp_bbr_swift_code_new') AS acbp_bbr_swift_code_new,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'acbp_cld_code_old') AS acbp_cld_code_old,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'acbp_cld_code_new') AS acbp_cld_code_new,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_changed_date') AS acbp_changed_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_changed_by') AS acbp_changed_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'acbp_action_done') AS acbp_action_done,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_low
+WHERE source_table = 'gin_clm_business_persons_audit'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

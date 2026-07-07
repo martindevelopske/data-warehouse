@@ -1,0 +1,14 @@
+-- source: CRM.tq_crm.tqc_email_attachments  topic: CRM_tq_crm_low
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'eatt_code') AS eatt_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'eatt_email_code') AS eatt_email_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'eatt_path') AS eatt_path,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'eatt_filename') AS eatt_filename,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'eatt_file') AS eatt_file,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.CRM_tq_crm_low
+WHERE source_table = 'tqc_email_attachments'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

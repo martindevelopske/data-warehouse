@@ -1,0 +1,41 @@
+-- source: GIB.tq_gis.gin_motor_clm_bkgs  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'mcp_code')  AS mcp_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'mcp_rdc_code') AS mcp_rdc_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_rdc_sht_desc') AS mcp_rdc_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_reg_no') AS mcp_reg_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_vehicle_usage') AS mcp_vehicle_usage,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_nature_of_good') AS mcp_nature_of_good,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'mcp_load_capacity') AS mcp_load_capacity,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'mcp_weght_of_goods') AS mcp_weght_of_goods,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_vehicle_on_hire') AS mcp_vehicle_on_hire,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'mcp_repair_est_cost') AS mcp_repair_est_cost,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_vehicle_damages') AS mcp_vehicle_damages,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_cmb_claim_no') AS mcp_cmb_claim_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_road_condition') AS mcp_road_condition,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_owner_permission') AS mcp_owner_permission,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_vehicle_locked') AS mcp_vehicle_locked,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_last_service') AS mcp_last_service,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_alterations') AS mcp_alterations,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_id_marks') AS mcp_id_marks,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_mileage') AS mcp_mileage,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_date_recovered') AS mcp_date_recovered,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_owner_of_goods') AS mcp_owner_of_goods,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_trailer') AS mcp_trailer,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'mcp_trailer_load') AS mcp_trailer_load,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'mcp_veh_load') AS mcp_veh_load,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_other_details') AS mcp_other_details,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_driver_statement') AS mcp_driver_statement,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_owner_statement') AS mcp_owner_statement,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_garage_details') AS mcp_garage_details,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_passenger_details') AS mcp_passenger_details,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_driver_during_loss') AS mcp_driver_during_loss,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_anti_theft_device') AS mcp_anti_theft_device,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcp_hire_purchase') AS mcp_hire_purchase,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_motor_clm_bkgs'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

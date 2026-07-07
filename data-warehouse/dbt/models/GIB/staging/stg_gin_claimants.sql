@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.gin_claimants  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cld_code')  AS cld_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_id_no') AS cld_id_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cld_dob')   AS cld_dob,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_address') AS cld_address,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_mail_twn') AS cld_mail_twn,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_phone') AS cld_phone,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_legal_officer') AS cld_legal_officer,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_email') AS cld_email,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cld_cou_code') AS cld_cou_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_other_names') AS cld_other_names,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_surname') AS cld_surname,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_type') AS cld_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_relationship') AS cld_relationship,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_third_party') AS cld_third_party,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cld_height') AS cld_height,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cld_weight') AS cld_weight,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_mstatus') AS cld_mstatus,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_occupation') AS cld_occupation,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_zip')  AS cld_zip,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_gender') AS cld_gender,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_dl_issue_dt') AS cld_dl_issue_dt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_dt_birth') AS cld_dt_birth,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_mobile_no') AS cld_mobile_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_bank_acc_no') AS cld_bank_acc_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cld_bbr_code') AS cld_bbr_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_mobile_phone') AS cld_mobile_phone,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_pin_no') AS cld_pin_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_prefer_comm') AS cld_prefer_comm,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cld_pmod_code') AS cld_pmod_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_passport_no') AS cld_passport_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cld_date_of_birth') AS cld_date_of_birth,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_claimants'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

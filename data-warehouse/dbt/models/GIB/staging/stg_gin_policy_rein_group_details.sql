@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.gin_policy_rein_group_details  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_session_id') AS group_session_id,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_exch_rate') AS group_exch_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_grp_si_pcur') AS group_grp_si_pcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_grp_si_tcur') AS group_grp_si_tcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_grp_prem_pcur') AS group_grp_prem_pcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_grp_prem_tcur') AS group_grp_prem_tcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_trt_si_pcur') AS group_trt_si_pcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_trt_si_tcur') AS group_trt_si_tcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_trt_prem_pcur') AS group_trt_prem_pcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_trt_prem_tcur') AS group_trt_prem_tcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_rei_code') AS group_rei_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_trt_code') AS group_trt_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'group_trt_sht_desc') AS group_trt_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_scl_code') AS group_scl_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_rate') AS group_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_trt_comm_pcur') AS group_trt_comm_pcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_trt_comm_tcur') AS group_trt_comm_tcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_cession_pct') AS group_cession_pct,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_uwyr') AS group_uwyr,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_pol_batch_no') AS group_pol_batch_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_acpr_code') AS group_acpr_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'group_trt_cur_symbol') AS group_trt_cur_symbol,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_prem_tax_pcur') AS group_prem_tax_pcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_prem_tax_tcur') AS group_prem_tax_tcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_comm_tax_pcur') AS group_comm_tax_pcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_comm_tax_tcur') AS group_comm_tax_tcur,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_ta_code') AS group_ta_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_as_code') AS group_as_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_sect_code') AS group_sect_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'group_trs_code') AS group_trs_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'group_trs_sht_desc') AS group_trs_sht_desc,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_policy_rein_group_details'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

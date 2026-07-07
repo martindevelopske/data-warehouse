@@ -1,0 +1,41 @@
+-- source: GIB.tq_gis.gin_goods_in_transit  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'git_code')  AS git_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_scheme') AS git_scheme,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_long_dist') AS git_long_dist,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_doc_delivery') AS git_doc_delivery,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_garage') AS git_garage,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_closed_body') AS git_closed_body,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_loaders') AS git_loaders,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_veh_unattended') AS git_veh_unattended,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_safty_measures') AS git_safty_measures,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_sec_dev') AS git_sec_dev,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_emp_ref') AS git_emp_ref,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_drv_lic_det') AS git_drv_lic_det,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_alp_proposal_no') AS git_alp_proposal_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_fire_ext') AS git_fire_ext,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'git_ipp_code') AS git_ipp_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'git_ipu_code') AS git_ipu_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_territory') AS git_territory,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_business_period') AS git_business_period,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_loss_details') AS git_loss_details,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_trade') AS git_trade,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_goods_desc') AS git_goods_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'git_annual_carry') AS git_annual_carry,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'git_liability') AS git_liability,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'in_resist_protection') AS in_resist_protection,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gin_resist_protection') AS gin_resist_protection,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gin_prev_insured') AS gin_prev_insured,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_prev_insured') AS git_prev_insured,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_resist_protection') AS git_resist_protection,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_declined_prop') AS git_declined_prop,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_increase_premium') AS git_increase_premium,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_cancel_policy') AS git_cancel_policy,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'git_insurance_commence') AS git_insurance_commence,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_goods_in_transit'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

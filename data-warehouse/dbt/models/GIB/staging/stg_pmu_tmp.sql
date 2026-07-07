@@ -1,0 +1,11 @@
+-- source: GIB.tq_gis.pmu_tmp  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractString(if(op = 'd', before_data, after_data), 'clmnostd') AS clmnostd,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'policy')   AS policy,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'pmu_tmp'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

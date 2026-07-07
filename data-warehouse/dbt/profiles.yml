@@ -1,0 +1,12 @@
+insurance_dw:
+  target: dev
+  outputs:
+    dev:
+      type: clickhouse
+      schema: staging
+      host: localhost
+      port: 9000
+      user: default
+      password: ""
+      database: staging
+      secure: false

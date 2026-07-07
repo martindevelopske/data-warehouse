@@ -1,0 +1,41 @@
+-- source: GIB.tq_gis.gin_lvsck_sch  topic: GIB_tq_gis_low
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lvs_code')  AS lvs_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lvs_ipu_code') AS lvs_ipu_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lvs_item_no') AS lvs_item_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_variety') AS lvs_variety,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_veg_prd') AS lvs_veg_prd,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_hectares') AS lvs_hectares,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_age')  AS lvs_age,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_planting_dist') AS lvs_planting_dist,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_no_of_plnts') AS lvs_no_of_plnts,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lvs_input_cost') AS lvs_input_cost,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lvs_ann_prdn') AS lvs_ann_prdn,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lvs_sales_value') AS lvs_sales_value,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_markets_spld') AS lvs_markets_spld,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lvs_si')    AS lvs_si,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lvs_qr_code') AS lvs_qr_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lvs_qsr_code') AS lvs_qsr_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_id')   AS lvs_id,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_animal') AS lvs_animal,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_breed') AS lvs_breed,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_purpose') AS lvs_purpose,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_sex')  AS lvs_sex,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_micro_chip_no') AS lvs_micro_chip_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lvs_vet_services_limit') AS lvs_vet_services_limit,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_lattitude') AS lvs_lattitude,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_longitude') AS lvs_longitude,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_destination_fr') AS lvs_destination_fr,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_destination_to') AS lvs_destination_to,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_mode') AS lvs_mode,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_nature') AS lvs_nature,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_last_planting') AS lvs_last_planting,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_harvesting_ded') AS lvs_harvesting_ded,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lvs_average') AS lvs_average,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_low
+WHERE source_table = 'gin_lvsck_sch'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

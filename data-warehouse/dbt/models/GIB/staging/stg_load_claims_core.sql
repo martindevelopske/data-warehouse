@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.load_claims_core  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'id')        AS id,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'claim_no') AS claim_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'policy_numbe') AS policy_numbe,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'client_code') AS client_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'rsk')      AS rsk,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agency')   AS agency,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'year')      AS year,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'loss_dte') AS loss_dte,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'adv_date') AS adv_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cau')      AS cau,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cat')      AS cat,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'initial_reser') AS initial_reser,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'paid_to_date') AS paid_to_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'curr_reserve') AS curr_reserve,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'description1') AS description1,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'description2') AS description2,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_cmb_scl_code') AS a_cmb_scl_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'a_cmb_pol_ren_endos_no') AS a_cmb_pol_ren_endos_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_cmb_pol_batch_no') AS a_cmb_pol_batch_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_cmb_prp_code') AS a_cmb_prp_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_own_rate') AS a_own_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_brn_code') AS a_brn_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'a_cmb_pro_sht_desc') AS a_cmb_pro_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_cmb_agnt_agent_code') AS a_cmb_agnt_agent_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cmb_pro_code') AS cmb_pro_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_cmb_ipu_code') AS a_cmb_ipu_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'a_cmb_ipu_property_id') AS a_cmb_ipu_property_id,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_cmb_ipu_id') AS a_cmb_ipu_id,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_cmb_ipu_polin_code') AS a_cmb_ipu_polin_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cmb_pol_incept_date') AS cmb_pol_incept_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cmb_pol_incept_uwyr') AS cmb_pol_incept_uwyr,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'load_claims_core'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

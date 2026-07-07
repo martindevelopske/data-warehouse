@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.gin_risk_profile_details_x  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_row_num') AS rprofd_row_num,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_rprofm_code') AS rprofd_rprofm_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_range_from') AS rprofd_range_from,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_range_to') AS rprofd_range_to,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_no_of_risks') AS rprofd_no_of_risks,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_si') AS rprofd_si,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_prem') AS rprofd_prem,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_no_of_claim') AS rprofd_no_of_claim,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_claim_amt') AS rprofd_claim_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_net_si') AS rprofd_net_si,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_retained_prem') AS rprofd_retained_prem,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_retained_si') AS rprofd_retained_si,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_fstsup_prem') AS rprofd_fstsup_prem,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_fstsup') AS rprofd_fstsup,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_secsup') AS rprofd_secsup,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_secsup_prem') AS rprofd_secsup_prem,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_facre') AS rprofd_facre,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_facre_prem') AS rprofd_facre_prem,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_qsprem') AS rprofd_qsprem,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_qssi') AS rprofd_qssi,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_mand_prem') AS rprofd_mand_prem,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_mand_si') AS rprofd_mand_si,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_claim_os_net') AS rprofd_claim_os_net,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_os_reserve_gross') AS rprofd_os_reserve_gross,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_os_reserve_net') AS rprofd_os_reserve_net,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_os_reserve_quota') AS rprofd_os_reserve_quota,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_os_reserve_mand') AS rprofd_os_reserve_mand,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_os_reserve_fstsup') AS rprofd_os_reserve_fstsup,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_os_reserve_secsup') AS rprofd_os_reserve_secsup,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rprofd_os_reserve_facre') AS rprofd_os_reserve_facre,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'rprofd_rng_prof_id') AS rprofd_rng_prof_id,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_risk_profile_details_x'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

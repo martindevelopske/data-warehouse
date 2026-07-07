@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.pmu_prem_trns  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractString(if(op = 'd', before_data, after_data), 'country')  AS country,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'year')     AS year,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pd')       AS pd,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pdt')      AS pdt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'tob')      AS tob,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'trndate')  AS trndate,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'trnno')    AS trnno,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'policy')   AS policy,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'clientac') AS clientac,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agency')   AS agency,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'sd')        AS sd,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'yc')        AS yc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'tl')        AS tl,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'wht')       AS wht,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'bcom')      AS bcom,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'grsamt')    AS grsamt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'man')       AS man,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'mcom')      AS mcom,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'qst')       AS qst,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'qcom')      AS qcom,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'fsplus')    AS fsplus,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'fscom')     AS fscom,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'snsplus')   AS snsplus,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'sscom')     AS sscom,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'thdsplus')  AS thdsplus,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'tscom')     AS tscom,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'facri')     AS facri,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'fcom')      AS fcom,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'own')       AS own,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agt_em')   AS agt_em,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agtwas')   AS agtwas,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'pmu_prem_trns'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

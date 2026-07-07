@@ -1,0 +1,42 @@
+-- source: GIB.tq_gis.oauth2_authorization  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractString(if(op = 'd', before_data, after_data), 'id')       AS id,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'registered_client_id') AS registered_client_id,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'principal_name') AS principal_name,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'authorization_grant_type') AS authorization_grant_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'authorized_scopes') AS authorized_scopes,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'attributes') AS attributes,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'state')    AS state,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'user_code_value') AS user_code_value,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'authorization_code_value') AS authorization_code_value,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'authorization_code_issued_at') AS authorization_code_issued_at,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'device_code_expires_at') AS device_code_expires_at,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'device_code_issued_at') AS device_code_issued_at,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'user_code_expires_at') AS user_code_expires_at,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'user_code_issued_at') AS user_code_issued_at,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'authorization_code_expires_at') AS authorization_code_expires_at,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'authorization_code_metadata') AS authorization_code_metadata,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'access_token_value') AS access_token_value,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'access_token_issued_at') AS access_token_issued_at,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'access_token_expires_at') AS access_token_expires_at,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'access_token_metadata') AS access_token_metadata,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'access_token_type') AS access_token_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'device_code_value') AS device_code_value,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'access_token_scopes') AS access_token_scopes,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'oidc_id_token_value') AS oidc_id_token_value,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'oidc_id_token_issued_at') AS oidc_id_token_issued_at,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'oidc_id_token_expires_at') AS oidc_id_token_expires_at,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'oidc_id_token_metadata') AS oidc_id_token_metadata,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'refresh_token_value') AS refresh_token_value,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'device_code_metadata') AS device_code_metadata,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'user_code_metadata') AS user_code_metadata,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'refresh_token_issued_at') AS refresh_token_issued_at,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'refresh_token_expires_at') AS refresh_token_expires_at,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'refresh_token_metadata') AS refresh_token_metadata,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'oauth2_authorization'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

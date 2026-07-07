@@ -1,0 +1,22 @@
+-- source: CRM.tq_crm.tqc_staged_currency_rates  topic: CRM_tq_crm_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'stgcr_code') AS stgcr_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'stgcr_cur_code') AS stgcr_cur_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'stgcr_base_cur_code') AS stgcr_base_cur_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'stgcr_rate') AS stgcr_rate,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'stgcr_wef') AS stgcr_wef,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'stgcr_wet') AS stgcr_wet,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'stgcr_created_by') AS stgcr_created_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'stgcr_created_date') AS stgcr_created_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'stgcr_authorized') AS stgcr_authorized,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'stgcr_authorized_by') AS stgcr_authorized_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'stgcr_authorized_date') AS stgcr_authorized_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'modified_by') AS modified_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'modified_date') AS modified_date,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.CRM_tq_crm_reference
+WHERE source_table = 'tqc_staged_currency_rates'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

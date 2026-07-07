@@ -1,0 +1,42 @@
+-- source: GIB.tq_gis.aki_vehicle_data_tb  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractString(if(op = 'd', before_data, after_data), 'registrationno') AS registrationno,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'motorvehiclecode') AS motorvehiclecode,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'chassisno') AS chassisno,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'engineno') AS engineno,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'logbookno') AS logbookno,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vehiclemake') AS vehiclemake,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vehiclemakecode') AS vehiclemakecode,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vehiclemodel') AS vehiclemodel,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vehiclemodelcode') AS vehiclemodelcode,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'bodytype') AS bodytype,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'bodytypecode') AS bodytypecode,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'yearofmanufacture') AS yearofmanufacture,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cubiccapacity') AS cubiccapacity,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'color')    AS color,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'colorcode') AS colorcode,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'estimatedvalueamount') AS estimatedvalueamount,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vehiclepurpose') AS vehiclepurpose,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vehiclepurposecode') AS vehiclepurposecode,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'carryingcapacity') AS carryingcapacity,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'vehicleconditionstatus') AS vehicleconditionstatus,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'policyno') AS policyno,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'reference') AS reference,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'product')  AS product,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'procode')  AS procode,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'proindstrcode') AS proindstrcode,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'clnttitl') AS clnttitl,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'itemdesc') AS itemdesc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'value')     AS value,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'riskpremium') AS riskpremium,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'riskfap')  AS riskfap,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'tonnage')  AS tonnage,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'geographicallimits') AS geographicallimits,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'client')   AS client,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'aki_vehicle_data_tb'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.hte_gin_pol_rein_xol_risk_details  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractString(if(op = 'd', before_data, after_data), 'prxrd_date') AS prxrd_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_exch_rate') AS prxrd_exch_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_prev_xol_amt') AS prxrd_prev_xol_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_prev_xol_comm_rate') AS prxrd_prev_xol_comm_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_prev_xol_rate') AS prxrd_prev_xol_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_refund_comm') AS prxrd_refund_comm,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_refund_prem') AS prxrd_refund_prem,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_rein_xol_amt') AS prxrd_rein_xol_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_rein_xol_comm_amt') AS prxrd_rein_xol_comm_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_rein_xol_comm_rate') AS prxrd_rein_xol_comm_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_rein_xol_rate') AS prxrd_rein_xol_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_rein_xol_vat_amt') AS prxrd_rein_xol_vat_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_rein_xol_vat_rate') AS prxrd_rein_xol_vat_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_risk_own_ret_amt') AS prxrd_risk_own_ret_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_risk_prem_amt') AS prxrd_risk_prem_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_risk_trt_own_ret_amt') AS prxrd_risk_trt_own_ret_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_uwyr') AS prxrd_uwyr,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_xol_si') AS prxrd_xol_si,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rn_')       AS rn_,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prprd_xas_code') AS prprd_xas_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_code') AS prxrd_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_cur_code') AS prxrd_cur_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_ggt_tran_no') AS prxrd_ggt_tran_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_ipu_code') AS prxrd_ipu_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_pol_batch_no') AS prxrd_pol_batch_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_prev_prxrd_code') AS prxrd_prev_prxrd_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_prrd_code') AS prxrd_prrd_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_scl_code') AS prxrd_scl_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prxrd_xols_code') AS prxrd_xols_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'prxrd_pol_ren_endos_no') AS prxrd_pol_ren_endos_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'prxrd_property_id') AS prxrd_property_id,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'hte_gin_pol_rein_xol_risk_details'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

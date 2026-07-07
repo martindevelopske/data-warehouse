@@ -1,0 +1,67 @@
+-- source: stg_gin_policy_summary_bak  pk: ps_code
+SELECT
+  ps_code,
+  ps_pol_policy_no,
+  ps_uw_year,
+  ps_sum_insured,
+  ps_commission,
+  ps_premium,
+  ps_cur_code,
+  ps_brn_code,
+  ps_cur_symbol,
+  ps_brn_sht_desc,
+  ps_prp_code,
+  ps_current_status,
+  ps_inception_uwyr,
+  ps_pro_code,
+  ps_pro_sht_desc,
+  ps_uwyr_length,
+  ps_coinsure_pct,
+  ps_policy_cover_to,
+  ps_policy_cover_from,
+  ps_policy_status,
+  ps_stamp_duty,
+  ps_tl,
+  ps_other_duties,
+  ps_wtht,
+  ps_prem_tax,
+  ps_tot_reserve,
+  ps_tot_claim_paid,
+  ps_tot_fee_paid,
+  ps_tot_recovery,
+  ps_tot_salvage,
+  ps_agnt_agent_code,
+  ps_agnt_sht_desc,
+  ps_opening_reserve,
+  ps_sum_insured_bcur,
+  ps_commission_bcur,
+  ps_premium_bcur,
+  ps_stamp_duty_bcur,
+  ps_tl_bcur,
+  ps_other_duties_bcur,
+  ps_wtht_bcur,
+  ps_prem_tax_bcur,
+  ps_tot_reserve_bcur,
+  ps_tot_claim_paid_bcur,
+  ps_tot_fee_paid_bcur,
+  ps_tot_recovery_bcur,
+  ps_tot_salvage_bcur,
+  ps_opening_reserve_bcur,
+  ps_uw_period,
+  ps_vat_amt,
+  ps_comm_disc_amt,
+  ps_other_income,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY ps_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_gin_policy_summary_bak') }}
+ORDER BY ps_code, valid_from

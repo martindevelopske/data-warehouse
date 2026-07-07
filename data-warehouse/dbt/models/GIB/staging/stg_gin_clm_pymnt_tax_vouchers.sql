@@ -1,0 +1,42 @@
+-- source: GIB.tq_gis.gin_clm_pymnt_tax_vouchers  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_code') AS cptv_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_whtx_amount') AS cptv_whtx_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_vat_amount') AS cptv_vat_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_apco_cor_code') AS cptv_apco_cor_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_cur_code') AS cptv_cur_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_payee') AS cptv_payee,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_date') AS cptv_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_authorised') AS cptv_authorised,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_authorised_by') AS cptv_authorised_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_authorised_date') AS cptv_authorised_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_checked') AS cptv_checked,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_claim_fee_amount') AS cptv_claim_fee_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_scl_code') AS cptv_scl_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_clm_net_fee_amount') AS cptv_clm_net_fee_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_clm_gross_fee_amount') AS cptv_clm_gross_fee_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_quota_amount') AS cptv_quota_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_fstsup_amount') AS cptv_fstsup_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_secsup_amount') AS cptv_secsup_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_facre_amount') AS cptv_facre_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_pool_amount') AS cptv_pool_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_mand_amount') AS cptv_mand_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_rein_amount') AS cptv_rein_amount,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_withdrawn') AS cptv_withdrawn,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_withdrawn_by') AS cptv_withdrawn_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_withdrawn_date') AS cptv_withdrawn_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_cheque_no') AS cptv_cheque_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_cheque_date') AS cptv_cheque_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_chq_update_by') AS cptv_chq_update_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cptv_chq_update_date') AS cptv_chq_update_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_chq_amt') AS cptv_chq_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_exciseduty_amount') AS cptv_exciseduty_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_vattowhold_amount') AS cptv_vattowhold_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cptv_ggt_trans_no') AS cptv_ggt_trans_no,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_clm_pymnt_tax_vouchers'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

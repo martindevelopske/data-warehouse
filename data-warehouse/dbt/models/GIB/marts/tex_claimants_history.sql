@@ -1,0 +1,17 @@
+-- source: stg_tex_claimants  pk: cld_code
+SELECT
+  cld_code,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY cld_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_tex_claimants') }}
+ORDER BY cld_code, valid_from

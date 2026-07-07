@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.gin_web_motor_subclass_options  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'vehicle_regex_code') AS vehicle_regex_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'regex_scl_code') AS regex_scl_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'regex')    AS regex,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'placeholder') AS placeholder,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'call_ims') AS call_ims,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'min_seat')  AS min_seat,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'max_seat')  AS max_seat,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'min_sum_insured') AS min_sum_insured,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'max_sum_insured') AS max_sum_insured,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mso_sitting_capacity') AS mso_sitting_capacity,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mso_tonnage') AS mso_tonnage,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mso_bus_type') AS mso_bus_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mso_cert_type') AS mso_cert_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'color_required') AS color_required,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'engine_no_required') AS engine_no_required,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cubic_capacity_required') AS cubic_capacity_required,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'log_book_required') AS log_book_required,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcs_cert_type') AS mcs_cert_type,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'mso_pvt_scl_code') AS mso_pvt_scl_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcs_capture_occupants') AS mcs_capture_occupants,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcs_capture_seating_capacity') AS mcs_capture_seating_capacity,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcs_binder_applicable') AS mcs_binder_applicable,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcs_capture_currency') AS mcs_capture_currency,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcs_capture_territorial_limits') AS mcs_capture_territorial_limits,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcs_vehicle_usage_applicable') AS mcs_vehicle_usage_applicable,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'mcs_max_tonnage') AS mcs_max_tonnage,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'tonnage_required') AS tonnage_required,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcs_capture_mot_power') AS mcs_capture_mot_power,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcs_capture_mileage') AS mcs_capture_mileage,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcs_capture_metalic_color') AS mcs_capture_metalic_color,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'mcs_capture_condition') AS mcs_capture_condition,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_web_motor_subclass_options'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

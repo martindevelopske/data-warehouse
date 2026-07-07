@@ -1,0 +1,33 @@
+name: insurance_dw
+version: '1.0.0'
+config-version: 2
+
+profile: insurance_dw
+
+model-paths: ["models"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  insurance_dw:
+    GIB:
+      staging:
+        +materialized: view
+        +schema: gib_staging
+      marts:
+        +materialized: table
+        +schema: gib_marts
+    CRM:
+      staging:
+        +materialized: view
+        +schema: crm_staging
+      marts:
+        +materialized: table
+        +schema: crm_marts
+    insurance:
+      staging:
+        +materialized: view
+        +schema: insurance_staging
+      marts:
+        +materialized: table
+        +schema: insurance_marts

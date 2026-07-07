@@ -1,0 +1,67 @@
+-- source: stg_gin_motor_commercial_sch_bkp  pk: mcoms_ipu_code
+SELECT
+  mcoms_ipu_code,
+  mcoms_reg_no,
+  mcoms_make,
+  mcoms_body_type,
+  mcoms_cubic_capacity,
+  mcoms_yr_manft,
+  mcoms_carry_capacity,
+  mcoms_value,
+  mcoms_cover_type,
+  mcoms_item_no,
+  mcoms_chasis_no,
+  mcoms_engine_no,
+  mcoms_colour,
+  mcoms_logbook_no,
+  mcoms_pass_cap,
+  mcoms_tonnage,
+  mcoms_acc_limit,
+  mcoms_itemno_code,
+  mcoms_qr_code,
+  mcoms_qsr_code,
+  mcoms_reg_cert_no,
+  mcoms_age,
+  mcoms_test,
+  mcoms_color,
+  mcoms_condition,
+  mcoms_body_type_id,
+  mcoms_make_id,
+  mcoms_color_id,
+  mcoms_motive_power,
+  mcoms_code,
+  mcoms_terrorism_applicable,
+  mcoms_accesories,
+  mcoms_securitydevice1,
+  mcoms_securitydevice2,
+  mcoms_regular_driver_name,
+  mcoms_driver_licence_date,
+  mcoms_licence_no,
+  mcoms_driver_relation_insured,
+  mcoms_driver_sms_no,
+  mcoms_driver_email_address,
+  mcoms_executive_driver,
+  mcoms_yr_reg,
+  mcoms_bus_type,
+  mcoms_cert_type,
+  mcoms_model,
+  mcoms_age_loading,
+  mcoms_cc_loading,
+  mcoms_fuel_type,
+  mcoms_body_id,
+  mcoms_cmb_claim_no,
+  mcoms_logbook,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY mcoms_ipu_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_gin_motor_commercial_sch_bkp') }}
+ORDER BY mcoms_ipu_code, valid_from

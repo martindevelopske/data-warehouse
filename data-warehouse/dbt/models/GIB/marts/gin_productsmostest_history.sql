@@ -1,0 +1,68 @@
+-- source: stg_gin_productsmostest  pk: pro_code
+SELECT
+  pro_code,
+  pro_sht_desc,
+  pro_desc,
+  pro_prg_code,
+  pro_wef,
+  pro_wet,
+  pro_policy_prefix,
+  pro_claim_prefix,
+  pro_prop_scr_code,
+  pro_unwr_scr_code,
+  pro_clm_scr_code,
+  pro_expiry_period,
+  pro_minimum_sub_classes_no,
+  pro_mult_class,
+  pro_min_prem,
+  pro_renewable,
+  pro_accomodation,
+  pro_open_cover,
+  pro_prereq_pro_sht_desc,
+  pro_policy_word_doc,
+  pro_sht_name,
+  pro_endos_min_prem,
+  pro_show_si,
+  pro_show_fap,
+  pro_policy_code_pages,
+  pro_policy_doc_pages,
+  pro_edit_pol_no,
+  pro_incentive_multi,
+  pro_shed_chk,
+  pro_new_pro_code,
+  pro_interface_type,
+  pro_policy_accum_limit,
+  pro_insured_accum_limit,
+  pro_tot_company_accum_limit,
+  pro_spares_enable,
+  pro_web_details,
+  pro_web_show,
+  pro_earthquake,
+  pro_prgs_code,
+  pro_moto_verfy,
+  pro_same_day_renewal,
+  pro_installment_allowed,
+  pro_autopost_rein,
+  pro_auth_wout_clauses,
+  pro_marine,
+  pro_indstr_code,
+  pro_suprndt_panel,
+  pro_max_extensions,
+  pro_default,
+  pro_order,
+  pro_gen_cover_note,
+  pro_open_policy_allowed,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY pro_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_gin_productsmostest') }}
+ORDER BY pro_code, valid_from

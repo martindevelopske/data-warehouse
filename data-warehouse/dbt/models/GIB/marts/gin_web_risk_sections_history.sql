@@ -1,0 +1,65 @@
+-- source: stg_gin_web_risk_sections  pk: pil_code
+SELECT
+  pil_code,
+  pil_ipu_code,
+  pil_sect_code,
+  pil_sect_sht_desc,
+  pil_row_num,
+  pil_calc_group,
+  pil_limit_amt,
+  pil_prem_rate,
+  pil_prem_amt,
+  pil_rate_type,
+  pil_rate_desc,
+  pil_sect_type,
+  pil_sect_excess_detail,
+  pil_original_prem_rate,
+  pil_rate_change_remarks,
+  pil_change_done_by,
+  pil_min_premium,
+  pil_comment,
+  pil_multiplier_rate,
+  pil_multiplier_div_factor,
+  pil_annual_premium,
+  pil_rate_div_fact,
+  pil_desc,
+  pil_used_limit,
+  pil_compute,
+  pil_indem_prd,
+  pil_prd_type,
+  pil_indem_fstprd,
+  pil_indem_fstprd_pct,
+  pil_indem_remprd_pct,
+  pil_dual_basis,
+  pil_prem_accumulation,
+  pil_prem_prorata,
+  pil_prev_prem,
+  pil_declaration_section,
+  pil_prev_limit,
+  pil_actual_prem,
+  pil_prev_prem_prorata,
+  pil_annual_actual_prem,
+  pil_eml_pct,
+  pil_top_loc_rate,
+  pil_top_loc_div_fact,
+  pil_free_limit_amt,
+  pil_limit_prd,
+  pil_actual_rate_prem,
+  pil_free_limit,
+  pil_scl_code,
+  pil_qqtn_no,
+  pil_pol_id,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY pil_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_gin_web_risk_sections') }}
+ORDER BY pil_code, valid_from

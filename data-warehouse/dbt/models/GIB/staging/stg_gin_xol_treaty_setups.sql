@@ -1,0 +1,42 @@
+-- source: GIB.tq_gis.gin_xol_treaty_setups  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_code') AS xols_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_min_deposit') AS xols_min_deposit,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_deductible_limit') AS xols_deductible_limit,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_max_claim_limit') AS xols_max_claim_limit,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_loading_adj_factor') AS xols_loading_adj_factor,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_min_adjst_factor') AS xols_min_adjst_factor,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_max_adjst_factor') AS xols_max_adjst_factor,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_cur_code') AS xols_cur_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'xols_cur_symbol') AS xols_cur_symbol,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_xas_code') AS xols_xas_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_xol_code') AS xols_xol_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_layer') AS xols_layer,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'xols_accounts') AS xols_accounts,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_adj_rate') AS xols_adj_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_gross_net_prem_inc') AS xols_gross_net_prem_inc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_incurred_loss') AS xols_incurred_loss,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_rate') AS xols_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_mdp_gross_amt') AS xols_mdp_gross_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_disc_amt') AS xols_disc_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_no_reinstdone') AS xols_no_reinstdone,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_reinstat_amt') AS xols_reinstat_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_cash_call') AS xols_cash_call,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_max_freerein') AS xols_max_freerein,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_reinstat_change_amt') AS xols_reinstat_change_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_disc_rate') AS xols_disc_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xol_mdp_gross_amt') AS xol_mdp_gross_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_xolvm_code') AS xols_xolvm_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_max_no_reins') AS xols_max_no_reins,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_max_reinst_limit') AS xols_max_reinst_limit,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_xol_recovered_change') AS xols_xol_recovered_change,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'xols_exch_rate_type') AS xols_exch_rate_type,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_exch_rate') AS xols_exch_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'xols_reinstlimit_incl_free') AS xols_reinstlimit_incl_free,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_xol_treaty_setups'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

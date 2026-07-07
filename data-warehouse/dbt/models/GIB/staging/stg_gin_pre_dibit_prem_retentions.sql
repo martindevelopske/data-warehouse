@@ -1,0 +1,41 @@
+-- source: GIB.tq_gis.gin_pre_dibit_prem_retentions  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_clt_rei_code') AS ppret_clt_rei_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_clt_trt_code') AS ppret_clt_trt_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ppret_trt_sht_desc') AS ppret_trt_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_clt_scl_code') AS ppret_clt_scl_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_resv_amt') AS ppret_resv_amt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ppret_resv_date') AS ppret_resv_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_resv_uw_year') AS ppret_resv_uw_year,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_release_uw_year') AS ppret_release_uw_year,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ppret_pol_policy_no') AS ppret_pol_policy_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ppret_pol_ren_endos_no') AS ppret_pol_ren_endos_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_pol_batch_no') AS ppret_pol_batch_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ppret_release_date') AS ppret_release_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_release_int') AS ppret_release_int,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_whtx') AS ppret_whtx,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_resv_acpr_code') AS ppret_resv_acpr_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ppret_resv_acpr_sht_desc') AS ppret_resv_acpr_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'part_resv_percentage') AS part_resv_percentage,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'part_release_acpr_sht_desc') AS part_release_acpr_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_release_acpr_code') AS ppret_release_acpr_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_ta_code') AS ppret_ta_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_as_code') AS ppret_as_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_rei_code') AS ppret_rei_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_pol_cur_code') AS ppret_pol_cur_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_trt_cur_code') AS ppret_trt_cur_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_agnt_agent_code') AS ppret_agnt_agent_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ppret_agnt_sht_desc') AS ppret_agnt_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_ggt_tran_no') AS ppret_ggt_tran_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_trs_code') AS ppret_trs_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ppret_trs_sht_desc') AS ppret_trs_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_code') AS ppret_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_prrd_code') AS ppret_prrd_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ppret_pdp_code') AS ppret_pdp_code,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_pre_dibit_prem_retentions'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

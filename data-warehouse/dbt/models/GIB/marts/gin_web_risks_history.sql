@@ -1,0 +1,66 @@
+-- source: stg_gin_web_risks  pk: ipu_code
+SELECT
+  ipu_code,
+  ipu_property_id,
+  ipu_desc,
+  ipu_scl_code,
+  ipu_scl_desc,
+  ipu_cvt_code,
+  ipu_cvt_desc,
+  ipu_bind_code,
+  ipu_bind_desc,
+  ipu_sect_code,
+  ipu_sect_desc,
+  ipu_limit,
+  ipu_pol_id,
+  gis_ipu_code,
+  ipu_polin_code,
+  ipu_prp_code,
+  ipu_add_edit,
+  ipu_eml_si,
+  ipu_risk_address,
+  ipu_risk_details,
+  ipu_prorata,
+  ipu_ncd_status,
+  ipu_ncd_lvl,
+  ipu_quz_code,
+  ipu_relr_code,
+  ipu_relr_sht_desc,
+  ipu_retro_cover,
+  ipu_retro_wef,
+  ipu_terr_code,
+  ipu_terr_desc,
+  ipu_rc_code,
+  ipu_rc_sht_desc,
+  ipu_free_limit,
+  ipu_survey_date,
+  ipu_wef,
+  ipu_wet,
+  ipu_override_premium,
+  ipu_cert_type,
+  ipu_cert_wef,
+  ipu_cert_wet,
+  ipu_pro_code,
+  ipu_pro_sht_desc,
+  ipu_prp_sht_desc,
+  ipu_pro_desc,
+  ipu_gis_code,
+  ipu_dob,
+  ipu_comments,
+  ipu_fp,
+  ipu_qqtn_no,
+  ipu_conveyance_type,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY ipu_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_gin_web_risks') }}
+ORDER BY ipu_code, valid_from

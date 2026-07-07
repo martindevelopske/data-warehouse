@@ -1,0 +1,41 @@
+-- source: CRM.tq_crm.hte_tqc_sub_agents  topic: CRM_tq_crm_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rn_')       AS rn_,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_bbr_code') AS sa_bbr_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_check_date') AS sa_check_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_code')   AS sa_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_cou_code') AS sa_cou_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_date_created') AS sa_date_created,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_id_no')  AS sa_id_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_inv_exp_date') AS sa_inv_exp_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_modified_date') AS sa_modified_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_org_code') AS sa_org_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_status_eff_date') AS sa_status_eff_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_twn_code') AS sa_twn_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_usr_code') AS sa_usr_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa__vat_applicable') AS sa__vat_applicable,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_acc_no') AS sa_acc_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_agent_commission') AS sa_agent_commission,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_authorised') AS sa_authorised,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_bank_acc_no') AS sa_bank_acc_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_brn_code') AS sa_brn_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_country') AS sa_country,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_created_by') AS sa_created_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_email_address') AS sa_email_address,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_invite_code') AS sa_invite_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_modified_by') AS sa_modified_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_name')  AS sa_name,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_physical_address') AS sa_physical_address,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_pin')   AS sa_pin,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_postal_address') AS sa_postal_address,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_reg_code') AS sa_reg_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_sht_desc') AS sa_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_status') AS sa_status,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sa_tel1')  AS sa_tel1,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.CRM_tq_crm_reference
+WHERE source_table = 'hte_tqc_sub_agents'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.gin_public_liabilities  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lia_tot_emp') AS lia_tot_emp,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lia_tot_wages') AS lia_tot_wages,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_wrk_away') AS lia_wrk_away,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_elevators') AS lia_elevators,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_repair_state') AS lia_repair_state,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_disclaimer_note') AS lia_disclaimer_note,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_tckt_disclaimer') AS lia_tckt_disclaimer,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lia_grg_capacity') AS lia_grg_capacity,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lia_ipp_code') AS lia_ipp_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lia_ipu_code') AS lia_ipu_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_air_commodity') AS lia_air_commodity,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_atomic_energy_comm') AS lia_atomic_energy_comm,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_disclaimer_notice') AS lia_disclaimer_notice,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_prev_claims') AS lia_prev_claims,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_profession') AS lia_profession,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_partners') AS lia_partners,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_business') AS lia_business,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_safety_measures') AS lia_safety_measures,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lia_code')  AS lia_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_legal_liability') AS lia_legal_liability,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lia_indemnity') AS lia_indemnity,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_guest_liability') AS lia_guest_liability,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lia_guest_indemnity') AS lia_guest_indemnity,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_guest_car') AS lia_guest_car,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_parking_chrg') AS lia_parking_chrg,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lia_one_accident') AS lia_one_accident,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_premises_desc') AS lia_premises_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lia_one_period') AS lia_one_period,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'lia_hotel_applicable') AS lia_hotel_applicable,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lia_qr_code') AS lia_qr_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'lia_qsr_code') AS lia_qsr_code,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_public_liabilities'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

@@ -1,0 +1,36 @@
+{
+  "name": "insurance-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "debezium",
+    "database.password": "debezium",
+    "database.dbname": "insurance",
+    "database.server.name": "postgres",
+
+    "plugin.name": "pgoutput",
+    "slot.name": "debezium_slot",
+    "publication.name": "debezium_pub",
+
+    "table.include.list": "public.policies,public.clients,public.claims",
+
+    "snapshot.mode": "initial",
+
+    "topic.prefix": "postgres",
+
+    "decimal.handling.mode": "double",
+    "time.precision.mode": "connect",
+
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.add.fields": "op,ts_ms,before",
+    "transforms.unwrap.drop.tombstones": "false",
+
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "false"
+  }
+}

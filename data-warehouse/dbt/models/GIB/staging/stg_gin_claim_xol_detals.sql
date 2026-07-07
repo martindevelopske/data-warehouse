@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.gin_claim_xol_detals  topic: GIB_tq_gis_medium
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_code')  AS cxd_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cxd_claim_no') AS cxd_claim_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_eve_code') AS cxd_eve_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cxd_eve_sht_desc') AS cxd_eve_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cxd_date') AS cxd_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cxd_prepared_by') AS cxd_prepared_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cxd_authorized') AS cxd_authorized,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cxd_authorized_by') AS cxd_authorized_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cxd_authorized_date') AS cxd_authorized_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_own_amount_paid') AS cxd_own_amount_paid,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_own_recovery_amt') AS cxd_own_recovery_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_own_salvage_amt') AS cxd_own_salvage_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_own_net_paid_amt') AS cxd_own_net_paid_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_net_paid_bf') AS cxd_net_paid_bf,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_claim_year') AS cxd_claim_year,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cxd_process_date') AS cxd_process_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_scl_code') AS cxd_scl_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_tot_own_paid') AS cxd_tot_own_paid,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_tot_own_salvage') AS cxd_tot_own_salvage,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_tot_own_recovery') AS cxd_tot_own_recovery,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_tot_net_own_paid') AS cxd_tot_net_own_paid,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_eve_net_paid') AS cxd_eve_net_paid,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_cat_code') AS cxd_cat_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cxd_cat_sht_desc') AS cxd_cat_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cxd_xol_type') AS cxd_xol_type,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_xol_recovered_amt') AS cxd_xol_recovered_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_ggt_trans_no') AS cxd_ggt_trans_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_comp_ret_amount') AS cxd_comp_ret_amount,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_cur_code') AS cxd_cur_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'cxd_change_amount') AS cxd_change_amount,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'cxd_recomputed') AS cxd_recomputed,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_medium
+WHERE source_table = 'gin_claim_xol_detals'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

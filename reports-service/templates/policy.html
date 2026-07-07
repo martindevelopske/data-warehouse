@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Policy — {{policy.pol_policy_no}}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:     #1a1a2e;
+      --muted:   #5a6070;
+      --border:  #d8dce6;
+      --accent:  #1a4fa0;
+      --light:   #f0f4fb;
+      --success: #1a7a4a;
+      --warn:    #b45309;
+      --danger:  #b91c1c;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 13px;
+      color: var(--ink);
+      background: #f5f7fa;
+      padding: 32px;
+    }
+
+    .page {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    /* ── header ── */
+    .header {
+      background: var(--accent);
+      color: #fff;
+      padding: 28px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .header-left h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+    .header-left p  { font-size: 12px; opacity: 0.75; margin-top: 4px; }
+    .header-right   { text-align: right; font-size: 12px; opacity: 0.8; line-height: 1.7; }
+    .header-right strong { font-size: 18px; display: block; opacity: 1; letter-spacing: 0.5px; }
+
+    /* ── status badge ── */
+    .status-bar {
+      padding: 10px 36px;
+      background: var(--light);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .badge-active   { background: #dcfce7; color: var(--success); }
+    .badge-lapsed   { background: #fef9c3; color: var(--warn); }
+    .badge-cancelled{ background: #fee2e2; color: var(--danger); }
+    .badge-renewed  { background: #dbeafe; color: var(--accent); }
+    .badge-default  { background: var(--border); color: var(--muted); }
+
+    /* ── sections ── */
+    .body { padding: 28px 36px; }
+    .section { margin-bottom: 28px; }
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 5px;
+      margin-bottom: 14px;
+    }
+
+    /* ── grid ── */
+    .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .field label { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 3px; }
+    .field span  { font-size: 13px; color: var(--ink); }
+    .field.highlight span { font-size: 15px; font-weight: 700; color: var(--accent); }
+
+    /* ── history table ── */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead th { background: var(--light); padding: 8px 12px; text-align: left; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); border-bottom: 1px solid var(--border); }
+    tbody td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--ink); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--light); }
+    .op-c { color: var(--success); font-weight: 600; }
+    .op-u { color: var(--accent);  font-weight: 600; }
+    .op-d { color: var(--danger);  font-weight: 600; }
+    .op-r { color: var(--muted);   font-weight: 600; }
+
+    /* ── footer ── */
+    .footer {
+      padding: 14px 36px;
+      border-top: 1px solid var(--border);
+      background: var(--light);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ── print controls (screen only) ── */
+    .print-bar {
+      max-width: 860px;
+      margin: 0 auto 16px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .btn {
+      padding: 8px 18px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost   { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+
+    /* ── print styles ── */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .print-bar { display: none; }
+      .page { border: none; border-radius: 0; box-shadow: none; }
+      .header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .badge  { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="print-bar">
+  <button class="btn btn-ghost" onclick="history.back()">← Back</button>
+  <button class="btn btn-primary" onclick="window.print()">🖨 Print / Save as PDF</button>
+</div>
+
+<div class="page">
+
+  <div class="header">
+    <div class="header-left">
+      <h1>Policy Certificate</h1>
+      <p>General Insurance Business</p>
+    </div>
+    <div class="header-right">
+      <strong>{{policy.pol_policy_no}}</strong>
+      Branch: {{policy.pol_brn_sht_desc}}<br>
+      Product: {{policy.pol_pro_sht_desc}}<br>
+      UW Year: {{policy.pol_uw_year}}
+    </div>
+  </div>
+
+  <div class="status-bar">
+    {{#if (or (eq policy.pol_policy_status "A") (eq policy.pol_current_status "A"))}}
+      <span class="badge badge-active">Active</span>
+    {{else if (eq policy.pol_policy_status "RN")}}
+      <span class="badge badge-renewed">Renewed</span>
+    {{else if (eq policy.pol_policy_status "C")}}
+      <span class="badge badge-cancelled">Cancelled</span>
+    {{else if (eq policy.pol_policy_status "L")}}
+      <span class="badge badge-lapsed">Lapsed</span>
+    {{else}}
+      <span class="badge badge-default">{{policy.pol_policy_status}}</span>
+    {{/if}}
+    <span style="color:var(--muted)">Post Status: {{policy.pol_post_status}}</span>
+    <span style="color:var(--muted); margin-left:auto">Reinsured: {{policy.pol_reinsured}}</span>
+  </div>
+
+  <div class="body">
+
+    <div class="section">
+      <div class="section-title">Coverage Period</div>
+      <div class="grid grid-2">
+        <div class="field">
+          <label>Effective Date (WEF)</label>
+          <span>{{date policy.pol_wef_dt}}</span>
+        </div>
+        <div class="field">
+          <label>Expiry Date (WET)</label>
+          <span>{{date policy.pol_wet_dt}}</span>
+        </div>
+        <div class="field">
+          <label>Inception Date</label>
+          <span>{{date policy.pol_inception_dt}}</span>
+        </div>
+        <div class="field">
+          <label>Cancellation Date</label>
+          <span>{{date policy.pol_cancel_dt}}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Financial Details</div>
+      <div class="grid">
+        <div class="field highlight">
+          <label>Basic Premium</label>
+          <span>{{policy.pol_cur_symbol}} {{currency policy.pol_basic_premium}}</span>
+        </div>
+        <div class="field highlight">
+          <label>Nett Premium</label>
+          <span>{{policy.pol_cur_symbol}} {{currency policy.pol_nett_premium}}</span>
+        </div>
+        <div class="field highlight">
+          <label>Total Sum Insured</label>
+          <span>{{policy.pol_cur_symbol}} {{currency policy.pol_total_sum_insured}}</span>
+        </div>
+        <div class="field">
+          <label>Commission Amount</label>
+          <span>{{policy.pol_cur_symbol}} {{currency policy.pol_comm_amt}}</span>
+        </div>
+        <div class="field">
+          <label>Commission Rate</label>
+          <span>{{policy.pol_comm_rate}}%</span>
+        </div>
+        <div class="field">
+          <label>Currency</label>
+          <span>{{policy.pol_cur_symbol}} (Rate: {{policy.pol_conversion_rate}})</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Parties</div>
+      <div class="grid">
+        <div class="field">
+          <label>Agent Code</label>
+          <span>{{policy.pol_agnt_agent_code}}</span>
+        </div>
+        <div class="field">
+          <label>Agent Short Code</label>
+          <span>{{policy.pol_agnt_sht_desc}}</span>
+        </div>
+        <div class="field">
+          <label>Proposer Code</label>
+          <span>{{policy.pol_prp_code}}</span>
+        </div>
+        <div class="field">
+          <label>Prepared By</label>
+          <span>{{policy.pol_prepared_by}}</span>
+        </div>
+        <div class="field">
+          <label>Checked By</label>
+          <span>{{policy.pol_checked_by}}</span>
+        </div>
+        <div class="field">
+          <label>Check Date</label>
+          <span>{{date policy.pol_check_date}}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Reference Numbers</div>
+      <div class="grid">
+        <div class="field">
+          <label>Client Policy Number</label>
+          <span>{{policy.pol_client_policy_number}}</span>
+        </div>
+        <div class="field">
+          <label>Renewal / Endorsement No</label>
+          <span>{{policy.pol_ren_endos_no}}</span>
+        </div>
+        <div class="field">
+          <label>Batch Number</label>
+          <span>{{policy.pol_batch_no}}</span>
+        </div>
+        <div class="field">
+          <label>DR/CR Note</label>
+          <span>{{policy.pol_drcr_no}}</span>
+        </div>
+        <div class="field">
+          <label>Transaction Type</label>
+          <span>{{policy.pol_tran_type}}</span>
+        </div>
+        <div class="field">
+          <label>Policy Type</label>
+          <span>{{policy.pol_policy_type}}</span>
+        </div>
+      </div>
+    </div>
+
+    {{#if history.length}}
+    <div class="section">
+      <div class="section-title">Change History</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Operation</th>
+            <th>Valid From</th>
+            <th>Valid To</th>
+            <th>Status</th>
+            <th>Basic Premium</th>
+            <th>Nett Premium</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each history}}
+          <tr>
+            <td>
+              {{#if is_deleted}}
+                <span class="op-d">Deleted</span>
+              {{else}}
+                <span class="op-u">Version</span>
+              {{/if}}
+            </td>
+            <td>{{date valid_from}}</td>
+            <td>{{date valid_to}}</td>
+            <td>{{pol_policy_status}}</td>
+            <td>{{currency pol_basic_premium}}</td>
+            <td>{{currency pol_nett_premium}}</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+    {{/if}}
+
+  </div>
+
+  <div class="footer">
+    <span>Generated: {{generatedAt}}</span>
+    <span>GIB Data Warehouse — Confidential</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+-- source: GIB.tq_gis.gin_commission_clawbacks  topic: GIB_tq_gis_medium
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_code')  AS coc_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_agn_code') AS coc_agn_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_date') AS coc_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_comm_amt') AS coc_comm_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_whdtax_amt') AS coc_whdtax_amt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_utilized') AS coc_utilized,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_paid') AS coc_paid,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_trans_no_dr') AS coc_trans_no_dr,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_brn_code') AS coc_brn_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_prepared_by') AS coc_prepared_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_authorized') AS coc_authorized,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_authorized_by') AS coc_authorized_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_authorize_date') AS coc_authorize_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_cr_mtran_no') AS coc_cr_mtran_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_dr_mtran_no') AS coc_dr_mtran_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_pol_batch_no') AS coc_pol_batch_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_cr_ref_no') AS coc_cr_ref_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_dr_ref_no') AS coc_dr_ref_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_whtx_rate') AS coc_whtx_rate,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_net_comm') AS coc_net_comm,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_checked') AS coc_checked,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_cur_code') AS coc_cur_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_act_type') AS coc_act_type,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_scl_code') AS coc_scl_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_copdt_code') AS coc_copdt_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_remarks') AS coc_remarks,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_withdrawn') AS coc_withdrawn,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_withdraw_date') AS coc_withdraw_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coc_withdrawn_by') AS coc_withdrawn_by,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_coppdt_code') AS coc_coppdt_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_clawed_cop_code') AS coc_clawed_cop_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_gen_cop_code') AS coc_gen_cop_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'coc_rct_mtran_no') AS coc_rct_mtran_no,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_medium
+WHERE source_table = 'gin_commission_clawbacks'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

@@ -1,0 +1,66 @@
+-- source: stg_gin_pol_stp_data  pk: psd_code
+SELECT
+  psd_code,
+  psd_tran_type,
+  psd_agnt_client_id,
+  psd_agnt_clnt_name,
+  psd_agnt_clnt_surname,
+  psd_wef,
+  psd_agnt_policy_id,
+  psd_class,
+  psd_covertype,
+  psd_wet,
+  psd_tran_date,
+  psd_tran_no,
+  psd_premium,
+  psd_taxes,
+  psd_property_id,
+  psd_exch_rate,
+  psd_currency,
+  psd_risk_desc,
+  psd_make,
+  psd_model,
+  psd_yom,
+  psd_cc,
+  psd_engineno,
+  psd_chasisno,
+  psd_si,
+  psd_sectcol_1,
+  psd_sectcol_3,
+  psd_sectcol_2,
+  psd_prp_code,
+  psd_scl_code,
+  psd_cvt_code,
+  psd_cvt_sht_desc,
+  psd_gis_ipu_property_id,
+  psd_transact_only_chk,
+  psd_sectcol_4,
+  psd_transfered,
+  psd_gis_clnt_code,
+  psd_gis_ipu_code,
+  psd_pol_policy_no,
+  psd_not_trnsf_reason,
+  psd_auth,
+  psd_auth_date,
+  psd_product,
+  psd_pro_code,
+  psd_binder,
+  psd_bind_code,
+  psd_pol_batch_no,
+  psd_web_agnt_name,
+  psd_gis_agnt_code,
+  psd_gis_agnt_name,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY psd_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_gin_pol_stp_data') }}
+ORDER BY psd_code, valid_from

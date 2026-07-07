@@ -1,0 +1,43 @@
+-- source: GIB.tq_gis.gin_web_payments_161024  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_source_ref') AS iopl_source_ref,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_tstamp') AS iopl_tstamp,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_user') AS iopl_user,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_pass') AS iopl_pass,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_trans_code') AS iopl_trans_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_accnumber') AS iopl_accnumber,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_trx_date') AS iopl_trx_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_trx_time') AS iopl_trx_time,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_trans_amt') AS iopl_trans_amt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_sender') AS iopl_sender,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_tq_status') AS iopl_tq_status,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_3rdparty_status') AS iopl_3rdparty_status,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_new_acc') AS iopl_new_acc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_paymode') AS iopl_paymode,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_date') AS iopl_date,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'iopl_code') AS iopl_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_ewallet') AS iopl_ewallet,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_text') AS iopl_text,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_success_url') AS iopl_success_url,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_current_url') AS iopl_current_url,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_trans_type') AS iopl_trans_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_last_error_msg') AS iopl_last_error_msg,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_receipt_no') AS iopl_receipt_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_posted') AS iopl_posted,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'iopl_rct_code') AS iopl_rct_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_client_notified') AS iopl_client_notified,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_sys_sht_desc') AS iopl_sys_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_businessshortcode') AS iopl_businessshortcode,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'iopl_paid_amt') AS iopl_paid_amt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_mailed') AS iopl_mailed,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_used_trans_code') AS iopl_used_trans_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'iopl_total_paid_amt') AS iopl_total_paid_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'iopl_paymentmode_code') AS iopl_paymentmode_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'iopl_fms_status') AS iopl_fms_status,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_web_payments_161024'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

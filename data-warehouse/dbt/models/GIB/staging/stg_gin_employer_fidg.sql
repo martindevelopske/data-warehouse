@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.gin_employer_fidg  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'fidg_code') AS fidg_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_all_emp') AS fidg_all_emp,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_exception_reason') AS fidg_exception_reason,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_si_security') AS fidg_si_security,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_si_security_details') AS fidg_si_security_details,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_travel_collect') AS fidg_travel_collect,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_all_other_emp') AS fidg_all_other_emp,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_ac_check') AS fidg_ac_check,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_cash_reconcile') AS fidg_cash_reconcile,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_audit') AS fidg_audit,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_customer_ac') AS fidg_customer_ac,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_trvl_stock') AS fidg_trvl_stock,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_bar_stock') AS fidg_bar_stock,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_other_stock') AS fidg_other_stock,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_suprice_check') AS fidg_suprice_check,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_check_cards') AS fidg_check_cards,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_check_wages') AS fidg_check_wages,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_sign_cheques') AS fidg_sign_cheques,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_emp_sign_cheques') AS fidg_emp_sign_cheques,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_defalc_money') AS fidg_defalc_money,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_defalc_stock') AS fidg_defalc_stock,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_defalc_money_dets') AS fidg_defalc_money_dets,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_defalc_stock_dets') AS fidg_defalc_stock_dets,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_sys_check') AS fidg_sys_check,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_sys_check_dets') AS fidg_sys_check_dets,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'fidg_inp_code') AS fidg_inp_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'fidg_polin_code') AS fidg_polin_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'fidg_ipu_code') AS fidg_ipu_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'fidg_qr_code') AS fidg_qr_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'fidg_qsr_code') AS fidg_qsr_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'fidg_insureds') AS fidg_insureds,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_employer_fidg'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

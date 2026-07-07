@@ -1,0 +1,42 @@
+-- source: GIB.tq_gis.load_policy  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractString(if(op = 'd', before_data, after_data), 'policy')   AS policy,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'iyr')       AS iyr,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'poltyp')   AS poltyp,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agent')    AS agent,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'stat')     AS stat,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'newpdt')    AS newpdt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_pol_agnt_agent_code') AS a_pol_agnt_agent_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_pol_brn_code') AS a_pol_brn_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'a_pol_brn_sht_desc') AS a_pol_brn_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_pol_pro_code') AS a_pol_pro_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'a_pol_prp') AS a_pol_prp,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'endoseno') AS endoseno,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'pol_no')   AS pol_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'client_pol') AS client_pol,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'batchno')   AS batchno,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'polwef')   AS polwef,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'polwet')   AS polwet,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'uwyr')      AS uwyr,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'inceptdt') AS inceptdt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'curcode')   AS curcode,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'sysmbol')  AS sysmbol,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'prevbatch') AS prevbatch,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coverfrom') AS coverfrom,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coverto')  AS coverto,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'effectivedt') AS effectivedt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'currate')   AS currate,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coins')    AS coins,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'coinsleader') AS coinsleader,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'poststat') AS poststat,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'auth')     AS auth,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'bind')     AS bind,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'renwable') AS renwable,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'loaded')   AS loaded,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'load_policy'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

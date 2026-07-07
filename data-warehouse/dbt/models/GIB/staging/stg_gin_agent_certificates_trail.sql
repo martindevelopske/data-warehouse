@@ -1,0 +1,41 @@
+-- source: GIB.tq_gis.gin_agent_certificates_trail  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_code')  AS agc_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_cert_from') AS agc_cert_from,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_cert_to') AS agc_cert_to,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_cert_year') AS agc_cert_year,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_alloc_date') AS agc_alloc_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_alloc_remarks') AS agc_alloc_remarks,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_alloc_user') AS agc_alloc_user,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_prefix') AS agc_prefix,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_postfix') AS agc_postfix,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_ct_code') AS agc_ct_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_ct_sht_desc') AS agc_ct_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_cer_code') AS agc_cer_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_agnt_sht_desc') AS agc_agnt_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_agnt_agent_code') AS agc_agnt_agent_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_cer_lot_id') AS agc_cer_lot_id,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_brn_code') AS agc_brn_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_brn_sht_desc') AS agc_brn_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_lot_no') AS agc_lot_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_current_stock') AS agc_current_stock,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_last_printed_cert') AS agc_last_printed_cert,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_cert_type') AS agc_cert_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_source_agn_code') AS agc_source_agn_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_return_remarks') AS agc_return_remarks,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_return_date') AS agc_return_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_returned') AS agc_returned,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_source_agn_sht_desc') AS agc_source_agn_sht_desc,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_scl_code') AS agc_scl_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_cert_allocated') AS agc_cert_allocated,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_dealoc_by') AS agc_dealoc_by,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'agc_reason') AS agc_reason,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_div_code') AS agc_div_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'agc_cpa_code') AS agc_cpa_code,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_agent_certificates_trail'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

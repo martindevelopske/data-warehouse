@@ -1,0 +1,26 @@
+sources:
+  - name: insurance
+    type: postgres
+    host: localhost
+    connector_host: postgres   # hostname reachable from inside Docker
+    port: 5432
+    database: insurance
+    user: postgres
+    password: CHANGE_ME
+    schemas:
+      - public
+
+  - name: GIB
+    type: oracle
+    host: 192.168.x.x
+    connector_host: 192.168.x.x
+    port: 1521
+    database: your_service_name
+    user: SCHEMA_USER
+    password: CHANGE_ME
+    schemas:
+      - SCHEMA_NAME
+    extra:
+      snapshot_mode: initial_only   # skips redo-log requirement for initial bulk load
+
+  # Add more sources following the same pattern (postgres / oracle / mysql / sqlserver)

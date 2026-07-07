@@ -1,0 +1,41 @@
+-- source: GIB.tq_gis.gin_generic_sec_spec  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'gss_code')  AS gss_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'gss_inp_code') AS gss_inp_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'gss_polin_code') AS gss_polin_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_alp_proposal_no') AS gss_alp_proposal_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_pol_policy_no') AS gss_pol_policy_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_pol_ren_endos_no') AS gss_pol_ren_endos_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'gss_pol_batch_no') AS gss_pol_batch_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col1') AS gss_col1,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col2') AS gss_col2,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col3') AS gss_col3,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col4') AS gss_col4,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col5') AS gss_col5,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col6') AS gss_col6,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col7') AS gss_col7,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col8') AS gss_col8,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col9') AS gss_col9,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col10') AS gss_col10,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col11') AS gss_col11,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col12') AS gss_col12,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col13') AS gss_col13,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col14') AS gss_col14,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col15') AS gss_col15,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col16') AS gss_col16,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col17') AS gss_col17,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col18') AS gss_col18,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col19') AS gss_col19,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col20') AS gss_col20,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col21') AS gss_col21,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col22') AS gss_col22,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col23') AS gss_col23,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col24') AS gss_col24,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'gss_col25') AS gss_col25,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_generic_sec_spec'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

@@ -1,0 +1,65 @@
+-- source: stg_gin_fleet_tem  pk: risktype
+SELECT
+  risktype,
+  code,
+  clientname,
+  national_id,
+  pin,
+  postal_addrs,
+  postal_town,
+  postal_code,
+  telephoneno,
+  mobile_number,
+  country,
+  eff_date,
+  exp_date,
+  pol_no,
+  risk_class,
+  inv_date,
+  inv_no,
+  premium,
+  levies,
+  reg_no,
+  makemodel,
+  modeltype,
+  yom,
+  cc_rate,
+  chasis_no,
+  section_1,
+  section_2,
+  cover_type,
+  section3,
+  cert_no,
+  section4,
+  section5,
+  section6,
+  section7,
+  section8,
+  section9,
+  section10,
+  new_client,
+  sect_1rate,
+  section_2_rate,
+  sect3rate,
+  section4rate,
+  sect5rate,
+  sect6rate,
+  sect7rate,
+  sect8rate,
+  sect9rate,
+  sect10rate,
+  ratesforp,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY risktype ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_gin_fleet_tem') }}
+ORDER BY risktype, valid_from

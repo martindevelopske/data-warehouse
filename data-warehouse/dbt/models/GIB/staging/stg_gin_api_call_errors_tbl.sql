@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.gin_api_call_errors_tbl  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ace_code')  AS ace_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_pol_policy_no') AS ace_pol_policy_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_delivery_method') AS ace_delivery_method,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_requested_device') AS ace_requested_device,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_client_name') AS ace_client_name,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_client_second_name') AS ace_client_second_name,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_client_fullname') AS ace_client_fullname,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_email_address') AS ace_email_address,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_town') AS ace_town,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_address') AS ace_address,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_tel_no') AS ace_tel_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_property_id') AS ace_property_id,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ace_model_code') AS ace_model_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_make_name') AS ace_make_name,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_model_name') AS ace_model_name,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ace_model_year') AS ace_model_year,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_motor_type') AS ace_motor_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_policy_status') AS ace_policy_status,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_renewal_date') AS ace_renewal_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_policy_no') AS ace_policy_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_sign_date') AS ace_sign_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_start_date') AS ace_start_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_termination_date') AS ace_termination_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_previous_polno') AS ace_previous_polno,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_current_polno') AS ace_current_polno,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_client_sht_desc') AS ace_client_sht_desc,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_transferred') AS ace_transferred,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_error') AS ace_error,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_error_code') AS ace_error_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ace_api_type') AS ace_api_type,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ace_pol_batch_no') AS ace_pol_batch_no,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_api_call_errors_tbl'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

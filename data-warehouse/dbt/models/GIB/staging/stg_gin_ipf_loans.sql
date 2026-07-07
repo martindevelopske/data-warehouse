@@ -1,0 +1,40 @@
+-- source: GIB.tq_gis.gin_ipf_loans  topic: GIB_tq_gis_reference
+SELECT DISTINCT
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_code') AS ipfl_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_risk_id') AS ipfl_risk_id,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_clnt_id_no') AS ipfl_clnt_id_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_clnt_phone_no') AS ipfl_clnt_phone_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_clnt_email_no') AS ipfl_clnt_email_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_ref_no') AS ipfl_ref_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_si_amt') AS ipfl_si_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_comp_prem_amt') AS ipfl_comp_prem_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_comp_deposit_amt') AS ipfl_comp_deposit_amt,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_pol_batch_no') AS ipfl_pol_batch_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_ipu_code') AS ipfl_ipu_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_quot_code') AS ipfl_quot_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_qr_code') AS ipfl_qr_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_date') AS ipfl_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_status') AS ipfl_status,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_status_chng_date') AS ipfl_status_chng_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_new_policy') AS ipfl_new_policy,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_clnt_name') AS ipfl_clnt_name,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_lds_code') AS ipfl_lds_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_ipay_ref_no') AS ipfl_ipay_ref_no,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_payment_amt') AS ipfl_payment_amt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_barcode_submited') AS ipfl_barcode_submited,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_defaulted_amt') AS ipfl_defaulted_amt,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_downgrade_date') AS ipfl_downgrade_date,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_downgr_notifsent') AS ipfl_downgr_notifsent,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_canc_pol_batch_no') AS ipfl_canc_pol_batch_no,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_reject_reason') AS ipfl_reject_reason,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_clnt_code') AS ipfl_clnt_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'ipfl_prs_code') AS ipfl_prs_code,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_clnt_type') AS ipfl_clnt_type,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'ipfl_other_remarks') AS ipfl_other_remarks,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.GIB_tq_gis_reference
+WHERE source_table = 'gin_ipf_loans'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

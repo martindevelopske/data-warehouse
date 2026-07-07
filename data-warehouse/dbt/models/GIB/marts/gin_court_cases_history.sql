@@ -1,0 +1,68 @@
+-- source: stg_gin_court_cases  pk: gcc_code
+SELECT
+  gcc_code,
+  gcc_cmb_claim_no,
+  gcc_court_name,
+  gcc_court_date,
+  gcc_advocate_handling,
+  gcc_advocate_address,
+  gcc_arbitration_court,
+  gcc_case_awarded_to,
+  gcc_claimant_name,
+  gcc_mick_advocate,
+  gcc_awarded_amount,
+  gcc_award_date,
+  gcc_case_no,
+  gcc_judgement_given,
+  gcc_spr_code,
+  gcc_reg_clmt_code,
+  gcc_tp_ins_co,
+  gcc_recommend,
+  gcc_nature,
+  gcc_loss_date,
+  gcc_costs,
+  gcc_decretal_sum,
+  gcc_case_dismissed,
+  gcc_tp_spr_code,
+  gcc_advocate_firm,
+  gcc_noc_code,
+  gcc_paymt_date,
+  gcc_gcct_code,
+  gcc_gcctt_code,
+  gcc_warrant_amount,
+  gcc_auctioneer_name,
+  gcc_auctioneer_fees,
+  gcc_payment_mode,
+  gcc_no_of_installment,
+  gcc_appeal_deposit_amt,
+  gcc_appeal_payment_date,
+  gcc_appeal_payment_remarks,
+  gcc_plantiff_proposal,
+  gcc_case_status,
+  gcc_third_party_recvr_amt,
+  gcc_stay_period,
+  gcc_settlement_date,
+  gcc_thirdparty_advocate,
+  gcc_summons_served_dt,
+  gcc_summons_submited_dt,
+  gcc_trans_date,
+  gcc_captured_by,
+  gcc_captured_date,
+  gcc_updated_by,
+  gcc_updated_date,
+  gcc_co_code,
+  gcc_judge_name,
+  is_deleted,
+  changed_at AS valid_from,
+  COALESCE(
+    nullIf(
+      leadInFrame(changed_at) OVER (
+        PARTITION BY gcc_code ORDER BY changed_at
+        ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+      ),
+      toDateTime(0)
+    ),
+    toDateTime('2099-12-31 23:59:59')
+  ) AS valid_to
+FROM {{ ref('stg_gin_court_cases') }}
+ORDER BY gcc_code, valid_from
