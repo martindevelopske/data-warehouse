@@ -13,6 +13,9 @@ export default function Warehouse() {
   const [previewBusy, setPBusy]   = useState<string | null>(null)
   const [sortCol, setSortCol]     = useState<SortCol | null>(null)
   const [sortDir, setSortDir]     = useState<SortDir>('desc')
+  const [searchCol, setSearchCol] = useState('')
+  const [searchVal, setSearchVal] = useState('')
+  const [searching, setSearching] = useState(false)
 
   useEffect(() => {
     api.tables().then(t => { setTables(t); setLoading(false) })
@@ -21,9 +24,31 @@ export default function Warehouse() {
   const openPreview = async (t: Table) => {
     const key = `${t.database}.${t.name}`
     setPBusy(key)
+    setSearchCol('')
+    setSearchVal('')
     const data = await api.previewTable(t.database, t.name).catch(() => ({ columns: [], rows: [] }))
     setPreview({ table: t, data })
     setPBusy(null)
+  }
+
+  const runSearch = async () => {
+    if (!preview) return
+    setSearching(true)
+    const data = await api.previewTable(preview.table.database, preview.table.name, searchCol || undefined, searchVal || undefined)
+      .catch(() => ({ columns: [], rows: [] }))
+    setPreview(p => p ? { ...p, data } : p)
+    setSearching(false)
+  }
+
+  const clearSearch = async () => {
+    setSearchCol('')
+    setSearchVal('')
+    if (!preview) return
+    setSearching(true)
+    const data = await api.previewTable(preview.table.database, preview.table.name)
+      .catch(() => ({ columns: [], rows: [] }))
+    setPreview(p => p ? { ...p, data } : p)
+    setSearching(false)
   }
 
   const toggleSort = (col: SortCol) => {
@@ -118,9 +143,42 @@ export default function Warehouse() {
               <h2><code>{preview.table.database}.{preview.table.name}</code></h2>
               <button className="btn-icon" onClick={() => setPreview(null)}>✕</button>
             </div>
+            <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', display: 'flex', gap: 8, alignItems: 'center' }}>
+              <select
+                className="search-input"
+                style={{ width: 200, flexShrink: 0 }}
+                value={searchCol}
+                onChange={e => setSearchCol(e.target.value)}
+              >
+                <option value="">— column —</option>
+                {preview.data.columns.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <input
+                className="search-input"
+                style={{ flex: 1 }}
+                placeholder="Search value…"
+                value={searchVal}
+                onChange={e => setSearchVal(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && searchCol && runSearch()}
+                disabled={!searchCol}
+              />
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={runSearch}
+                disabled={!searchCol || !searchVal || searching}
+              >
+                {searching ? 'Searching…' : 'Search'}
+              </button>
+              {(searchCol || searchVal) && (
+                <button className="btn btn-ghost btn-sm" onClick={clearSearch} disabled={searching}>
+                  Clear
+                </button>
+              )}
+            </div>
+
             <div className="table-wrap preview-wrap">
               {preview.data.rows.length === 0 ? (
-                <p className="empty">No rows.</p>
+                <p className="empty">{searchVal ? 'No matching rows.' : 'No rows.'}</p>
               ) : (
                 <table className="data-table data-table-sm">
                   <thead>
@@ -141,7 +199,10 @@ export default function Warehouse() {
               )}
             </div>
             <div className="modal-footer">
-              <span className="text-muted">{preview.data.rows.length} rows (max 200)</span>
+              <span className="text-muted">
+                {preview.data.rows.length} rows (max 200)
+                {searchCol && searchVal ? ` — filtered by ${searchCol} = "${searchVal}"` : ''}
+              </span>
               <button className="btn btn-ghost" onClick={() => setPreview(null)}>Close</button>
             </div>
           </div>

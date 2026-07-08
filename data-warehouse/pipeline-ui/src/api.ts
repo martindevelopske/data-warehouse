@@ -1,4 +1,4 @@
-import type { Source, Status, ConnectorInfo, Table, Topic, Event, Preview, SourceSchema, LoadableTable } from './types'
+import type { Source, Status, ConnectorInfo, Table, Topic, Event, Preview, SourceSchema, LoadableTable, Policy, PoliciesResponse, PolicyVersion } from './types'
 
 async function req<T>(path: string, opts?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, { headers: { 'Content-Type': 'application/json' }, ...opts })
@@ -22,7 +22,13 @@ export const api = {
   restartConnector:  (name: string)          => req<void>(`/connectors/${name}/restart`, { method: 'POST' }),
   deleteConnector:   (name: string)          => req<void>(`/connectors/${name}`, { method: 'DELETE' }),
   tables:            ()                      => req<Table[]>('/tables'),
-  previewTable:      (db: string, t: string) => req<Preview>(`/tables/${db}/${t}/preview`),
+  previewTable:      (db: string, t: string, column?: string, value?: string) => {
+    const qs = column && value ? `?column=${encodeURIComponent(column)}&value=${encodeURIComponent(value)}` : ''
+    return req<Preview>(`/tables/${db}/${t}/preview${qs}`)
+  },
   topics:            ()                      => req<Topic[]>('/topics'),
   recentEvents:      ()                      => req<Event[]>('/events/recent'),
+  policies:          ()                      => req<PoliciesResponse>('/policies'),
+  updatePolicy:      (id: number, p: Policy) => req<{ ok: boolean }>(`/policies/${id}`, { method: 'PUT', body: JSON.stringify(p) }),
+  policyVersion:     (id: number)            => req<PolicyVersion>(`/policies/${id}/version`),
 }

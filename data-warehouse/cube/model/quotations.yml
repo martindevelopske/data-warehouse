@@ -1,0 +1,91 @@
+cubes:
+  - name: Quotations
+    sql: >
+      SELECT *
+      FROM gib_marts.gin_quotations_history
+      WHERE NOT is_deleted
+        AND valid_to = '2099-12-31 23:59:59'
+
+    dimensions:
+      - name: id
+        sql: quot_code
+        type: number
+        primary_key: true
+
+      - name: quot_no
+        sql: quot_no
+        type: string
+        title: Quotation Number
+
+      - name: status
+        sql: quot_status
+        type: string
+        title: Status
+
+      - name: agent
+        sql: quot_agnt_sht_desc
+        type: string
+        title: Agent
+
+      - name: currency
+        sql: quot_cur_symbol
+        type: string
+        title: Currency
+
+      - name: product
+        sql: quot_pro_sht_desc
+        type: string
+        title: Product
+
+      - name: branch
+        sql: quot_brn_sht_desc
+        type: string
+        title: Branch
+
+      - name: client_code
+        sql: quot_prp_code
+        type: string
+        title: Client Code
+
+      - name: quot_date
+        sql: quot_date
+        type: time
+        title: Quotation Date
+
+      - name: cover_from
+        sql: quot_cover_from
+        type: time
+        title: Cover From
+
+      - name: cover_to
+        sql: quot_cover_to
+        type: time
+        title: Cover To
+
+      - name: expiry_date
+        sql: quot_expiry_date
+        type: time
+        title: Expiry Date
+
+    measures:
+      - name: count
+        type: count
+        title: Number of Quotations
+
+      - name: total_premium
+        sql: quot_premium
+        type: sum
+        title: Total Premium
+        format: currency
+
+      - name: avg_premium
+        sql: quot_premium
+        type: avg
+        title: Average Premium
+        format: currency
+
+      - name: conversion_rate
+        sql: "CASE WHEN quot_status = 'Confirmed' THEN 1.0 ELSE 0.0 END"
+        type: avg
+        title: Conversion Rate (%)
+        format: percent

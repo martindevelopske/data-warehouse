@@ -1,0 +1,63 @@
+cubes:
+  - name: Agencies
+    sql: >
+      SELECT *
+      FROM crm_marts.tqc_agencies_history
+      WHERE NOT is_deleted
+        AND valid_to = '2099-12-31 23:59:59'
+
+    dimensions:
+      - name: id
+        sql: agn_code
+        type: number
+        primary_key: true
+
+      - name: name
+        sql: agn_name
+        type: string
+        title: Agency Name
+
+      - name: short_code
+        sql: agn_sht_desc
+        type: string
+        title: Short Code
+
+      - name: status
+        sql: agn_status
+        type: string
+        title: Status
+
+      - name: reg_code
+        sql: agn_reg_code
+        type: string
+        title: Reg Code
+
+      - name: contact_person
+        sql: agn_contact_person
+        type: string
+        title: Contact Person
+
+      - name: email
+        sql: agn_email_address
+        type: string
+        title: Email
+
+      - name: date_created
+        sql: agn_date_created
+        type: time
+        title: Date Created
+
+    measures:
+      - name: count
+        type: count
+        title: Number of Agencies
+
+      - name: active_count
+        sql: "CASE WHEN agn_status = 'A' THEN 1 END"
+        type: sum
+        title: Active Agencies
+
+      - name: avg_commission
+        sql: agn_agent_commission
+        type: avg
+        title: Avg Commission Rate

@@ -1,0 +1,108 @@
+cubes:
+  - name: Policies
+    # SCD Type 2 filter baked into the cube — every query automatically
+    # sees only the current (non-deleted, non-historical) version of each policy.
+    sql: >
+      SELECT *
+      FROM gib_marts.gin_policies_history
+      WHERE NOT is_deleted
+        AND valid_to = '2099-12-31 23:59:59'
+
+    dimensions:
+      - name: policy_no
+        sql: pol_policy_no
+        type: string
+        primary_key: true
+
+      - name: status
+        sql: pol_policy_status
+        type: string
+        title: Status
+
+      - name: branch
+        sql: pol_brn_sht_desc
+        type: string
+        title: Branch
+
+      - name: product
+        sql: pol_pro_sht_desc
+        type: string
+        title: Product
+
+      - name: agent
+        sql: pol_agnt_sht_desc
+        type: string
+        title: Agent
+
+      - name: currency
+        sql: pol_cur_symbol
+        type: string
+        title: Currency
+
+      - name: client_code
+        sql: pol_prp_code
+        type: string
+        title: Client Code
+
+      - name: underwriter
+        sql: pol_underwriter
+        type: string
+        title: Underwriter
+
+      - name: wef_date
+        sql: pol_wef_dt
+        type: time
+        title: Cover Start Date
+
+      - name: wet_date
+        sql: pol_wet_dt
+        type: time
+        title: Cover End Date
+
+      - name: created_date
+        sql: pol_date_created
+        type: time
+        title: Date Created
+
+    measures:
+      - name: count
+        type: count
+        title: Number of Policies
+
+      - name: total_premium
+        sql: pol_basic_premium
+        type: sum
+        title: Total Premium
+        format: currency
+
+      - name: avg_premium
+        sql: pol_basic_premium
+        type: avg
+        title: Average Premium
+        format: currency
+
+      - name: max_premium
+        sql: pol_basic_premium
+        type: max
+        title: Max Premium
+        format: currency
+
+      - name: active_count
+        sql: "CASE WHEN pol_policy_status = 'A' THEN 1 END"
+        type: sum
+        title: Active Policies
+
+      - name: lapsed_count
+        sql: "CASE WHEN pol_policy_status = 'L' THEN 1 END"
+        type: sum
+        title: Lapsed Policies
+
+      - name: cancelled_count
+        sql: "CASE WHEN pol_policy_status = 'C' THEN 1 END"
+        type: sum
+        title: Cancelled Policies
+
+      - name: renewed_count
+        sql: "CASE WHEN pol_policy_status = 'RN' THEN 1 END"
+        type: sum
+        title: Renewed Policies

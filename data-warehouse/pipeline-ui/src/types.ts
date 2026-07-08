@@ -75,3 +75,25 @@ export interface Preview {
   columns: string[]
   rows: unknown[][]
 }
+
+export interface Policy {
+  policy_id:      number
+  client_id:      number
+  status:         string
+  premium:        string | number
+  effective_date: string
+  created_at:     string
+  ts_ms?:         number
+}
+
+export interface PoliciesResponse {
+  source: 'mart' | 'postgres'
+  rows:   Policy[]
+}
+
+export interface PolicyVersion {
+  found:          boolean
+  ts_ms:          number
+  status?:        string
+  effective_date?: string
+}

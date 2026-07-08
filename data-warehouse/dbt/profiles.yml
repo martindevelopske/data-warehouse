@@ -10,3 +10,12 @@ insurance_dw:
       password: ""
       database: staging
       secure: false
+    docker:
+      type: clickhouse
+      schema: staging
+      host: clickhouse
+      port: 9000
+      user: default
+      password: ""
+      database: staging
+      secure: false

@@ -183,6 +183,85 @@
     <span style="color:var(--muted); margin-left:auto">Reinsured: {{policy.pol_reinsured}}</span>
   </div>
 
+  {{#if client}}
+  <div class="body" style="padding-bottom:0">
+    <div class="section">
+      <div class="section-title">Policyholder</div>
+      <div style="display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; margin-bottom:4px">
+        <div style="flex:0 0 auto; width:44px; height:44px; border-radius:50%; background:var(--light); border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--muted)">
+          {{#if (eq client.clnt_type "INDIVIDUAL")}}👤{{else}}🏢{{/if}}
+        </div>
+        <div style="flex:1">
+          <div style="font-size:17px; font-weight:700; color:var(--ink)">{{client.display_name}}</div>
+          {{#if client.clnt_other_names}}<div style="font-size:12px; color:var(--muted); margin-top:2px">{{client.clnt_other_names}}</div>{{/if}}
+          <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap">
+            <span style="background:var(--light); border:1px solid var(--border); border-radius:12px; padding:2px 10px; font-size:11px; font-weight:600">{{client.clnt_type}}</span>
+            <span style="background:var(--light); border:1px solid var(--border); border-radius:12px; padding:2px 10px; font-size:11px">{{client.clnt_status}}</span>
+            {{#if client.clnt_gender}}<span style="background:var(--light); border:1px solid var(--border); border-radius:12px; padding:2px 10px; font-size:11px">{{client.clnt_gender}}</span>{{/if}}
+          </div>
+        </div>
+        <div style="flex:1; min-width:180px">
+          {{#if client.clnt_id_reg_no}}<div style="font-size:11px; color:var(--muted); margin-bottom:2px">ID / Reg No</div><div style="font-size:13px; font-weight:600; margin-bottom:10px">{{client.clnt_id_reg_no}}</div>{{/if}}
+          {{#if client.clnt_pin}}<div style="font-size:11px; color:var(--muted); margin-bottom:2px">PIN</div><div style="font-size:13px; font-weight:600">{{client.clnt_pin}}</div>{{/if}}
+        </div>
+      </div>
+      <div class="grid" style="margin-top:16px">
+        <div class="field">
+          <label>Email</label>
+          <span>{{#if client.clnt_email_addrs}}{{client.clnt_email_addrs}}{{else}}—{{/if}}</span>
+        </div>
+        <div class="field">
+          <label>Tel</label>
+          <span>{{#if client.clnt_tel}}{{client.clnt_tel}}{{else}}—{{/if}}</span>
+        </div>
+        <div class="field">
+          <label>SMS / Mobile</label>
+          <span>{{#if client.clnt_sms_tel}}{{client.clnt_sms_tel}}{{else}}—{{/if}}</span>
+        </div>
+        <div class="field">
+          <label>Physical Address</label>
+          <span>{{#if client.clnt_physical_addrs}}{{client.clnt_physical_addrs}}{{else}}—{{/if}}</span>
+        </div>
+        <div class="field">
+          <label>Postal Address</label>
+          <span>{{#if client.clnt_postal_addrs}}{{client.clnt_postal_addrs}}{{else}}—{{/if}}</span>
+        </div>
+        <div class="field">
+          <label>Occupation</label>
+          <span>{{#if client.clnt_occupation}}{{client.clnt_occupation}}{{else}}—{{/if}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  {{/if}}
+
+  {{#if agent}}
+  <div class="body" style="padding-bottom:0">
+    <div class="section">
+      <div class="section-title">Agent</div>
+      <div style="display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap">
+        <div style="flex:0 0 auto; width:44px; height:44px; border-radius:8px; background:var(--light); border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:18px">🤝</div>
+        <div style="flex:1">
+          <div style="font-size:16px; font-weight:700; color:var(--ink)">{{agent.agn_name}}</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:2px">{{agent.agn_sht_desc}}{{#if agent.agn_reg_code}} &nbsp;·&nbsp; Reg: {{agent.agn_reg_code}}{{/if}}</div>
+          {{#if agent.agn_contact_person}}<div style="font-size:12px; color:var(--ink); margin-top:4px">Contact: <strong>{{agent.agn_contact_person}}</strong>{{#if agent.agn_contact_title}} ({{agent.agn_contact_title}}){{/if}}</div>{{/if}}
+        </div>
+        <div style="flex:1; min-width:180px; font-size:12px; line-height:1.9">
+          {{#if agent.agn_email_address}}<div>📧 {{agent.agn_email_address}}</div>{{/if}}
+          {{#if agent.agn_tel1}}<div>📞 {{agent.agn_tel1}}{{#if agent.agn_tel2}} / {{agent.agn_tel2}}{{/if}}</div>{{/if}}
+          {{#if agent.agn_web_address}}<div>🌐 {{agent.agn_web_address}}</div>{{/if}}
+        </div>
+        <div style="flex:1; min-width:160px; font-size:12px; line-height:1.9; color:var(--muted)">
+          {{#if agent.agn_pin}}<div>PIN: <span style="color:var(--ink); font-weight:600">{{agent.agn_pin}}</span></div>{{/if}}
+          {{#if agent.agn_acc_no}}<div>A/C: <span style="color:var(--ink)">{{agent.agn_acc_no}}</span></div>{{/if}}
+          {{#if agent.agn_agent_commission}}<div>Commission: <span style="color:var(--ink)">{{agent.agn_agent_commission}}%</span></div>{{/if}}
+          <div>Status: <span style="color:var(--ink); font-weight:600">{{agent.agn_status}}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {{/if}}
+
   <div class="body">
 
     <div class="section">

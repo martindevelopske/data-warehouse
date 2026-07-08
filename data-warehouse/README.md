@@ -6,11 +6,15 @@
 - Debezium 2.6 — CDC
 - ClickHouse 24.3 — warehouse
 - dbt (dbt-clickhouse) — transformations
+- Cube.dev 1.7 — semantic layer / analytics API
+- Reports Service (Node.js/Express) — reporting UI and API
 
 ## UIs
-- Kafka UI:        http://localhost:8080
-- ClickHouse Play: http://localhost:8123/play
-- Kafka Connect:   http://localhost:8083
+- Kafka UI:          http://localhost:8080
+- ClickHouse Play:   http://localhost:8123/play
+- Kafka Connect:     http://localhost:8083
+- Cube Playground:   http://localhost:4000
+- Reports Service:   http://localhost:5002
 
 ## Running the POC
 
@@ -71,3 +75,59 @@ See verify/point_in_time_test.sql
 docker compose down
 docker compose down -v   # also removes volumes
 ```
+
+---
+
+## Cube.dev — Semantic Layer
+
+Cube runs as a Docker service (`dw_cube`) and connects to ClickHouse internally. It exposes a query API and an interactive Playground UI for exploring the data model without writing SQL.
+
+### What Cube provides
+- Pre-defined measures and dimensions for all four mart tables
+- The SCD Type 2 filter (`NOT is_deleted AND valid_to = '2099-12-31 23:59:59'`) baked into every cube — no query can accidentally omit it
+- A REST API and SQL API that the Reports Service queries
+- The Cube Playground at http://localhost:4000 — a full interactive query builder UI
+
+### Data model files
+Located in `cube/model/`. One YAML file per mart table:
+
+| File | Cube name | Source table |
+|---|---|---|
+| `policies.yml` | `Policies` | `gib_marts.gin_policies_history` |
+| `quotations.yml` | `Quotations` | `gib_marts.gin_quotations_history` |
+| `clients.yml` | `Clients` | `crm_marts.tqc_clients_history` |
+| `agencies.yml` | `Agencies` | `crm_marts.tqc_agencies_history` |
+
+### Adding a new cube
+Create a new YAML file in `cube/model/`. Always use the `sql:` subquery form (not `sql_table:`) so you can include the SCD filter:
+
+```yaml
+cubes:
+  - name: Claims
+    sql: >
+      SELECT * FROM gib_marts.gin_claims_history
+      WHERE NOT is_deleted AND valid_to = '2099-12-31 23:59:59'
+    dimensions:
+      - name: status
+        sql: clm_status
+        type: string
+    measures:
+      - name: count
+        type: count
+```
+
+Then restart Cube: `docker compose restart cube`
+
+---
+
+## Reports Service
+
+A Node.js/Express server (port 5002) that provides three reporting interfaces over the warehouse:
+
+| Interface | Description |
+|---|---|
+| **Static** | Browse and view individual policy, quotation, and client records |
+| **Transactional** | Pre-built analytical reports with Chart.js charts |
+| **Adhoc** | Drag-and-drop query builder for custom queries |
+
+The reports service queries both ClickHouse directly (for raw SQL) and Cube (via a proxy endpoint that keeps the API secret server-side). See `reports-service/DOCUMENTATION.md` for full developer documentation.

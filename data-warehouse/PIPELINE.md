@@ -63,6 +63,31 @@
                │  ─────────────────────────────────────────────   │
                │  123 | foo  | false      | 2024-01-01 | 2024-06  │
                │  123 | bar  | false      | 2024-06-01 | 2099-12  │
+               └──────────────┬──────────────────────────────────┘
+                              │                │
+                              │                │ direct SQL
+                              │ Cube queries   │ (raw queries for
+                              │ ClickHouse     │  list/detail endpoints)
+                              ▼                │
+               ┌──────────────────────────┐    │
+               │     SEMANTIC LAYER       │    │
+               │       (Cube.dev)         │    │
+               │                         │    │
+               │  Pre-defined measures,  │    │
+               │  dimensions, SCD filter │    │
+               │  baked in per cube      │    │
+               │  Playground UI :4000    │    │
+               └──────────────┬──────────┘    │
+                              │               │
+                              └───────┬───────┘
+                                      │
+               ┌───────────────────────▼─────────────────────────┐
+               │             REPORTS SERVICE                       │
+               │          (Node.js/Express :5002)                 │
+               │                                                  │
+               │  Static    — policy / quotation / client reports  │
+               │  Transact. — pre-built reports with charts        │
+               │  Adhoc     — drag-and-drop query builder          │
                └─────────────────────────────────────────────────┘
 ```
 
@@ -198,3 +223,45 @@ This means:
 - If dbt is already running when new data arrives, the watcher skips that cycle and picks it up on the next one — runs never pile up on top of each other
 
 The watcher only runs dbt for tables that actually have new data, so it never wastes time rebuilding tables that have not changed.
+
+---
+
+### 8. Cube.dev — Semantic Layer
+
+Once data is in the marts layer, it is immediately queryable via ClickHouse's HTTP API. However, every consumer of that data would need to know two things: the exact column names, and the SCD Type 2 filter that must appear on every single query. This is error-prone at scale.
+
+Cube.dev is a **semantic layer** that sits in front of ClickHouse and solves this. It is a separate Docker service (`dw_cube`, running on port 4000) that connects to ClickHouse on the internal Docker network.
+
+**What it does:**
+
+- Holds data model files (in `cube/model/`) that define reusable **measures** (things you count or sum — number of policies, total premium) and **dimensions** (things you group or filter by — branch, status, product)
+- Bakes the SCD filter directly into each model so no query can ever accidentally omit it
+- Exposes a REST API that accepts a structured query object (list of measures and dimensions) and returns results — consumers do not write SQL
+- Provides the **Cube Playground** at `http://localhost:4000`, a browser-based query builder where you can explore the entire data model, run queries interactively, and see the SQL Cube generates
+
+**The data models:**
+
+There is one YAML model file per mart table. Each file defines the base SQL (the table plus the SCD filter), then lists all available measures and dimensions. Cube translates any query against these models into the correct ClickHouse SQL automatically.
+
+| Model file | Cube name | Mart table |
+|---|---|---|
+| `cube/model/policies.yml` | `Policies` | `gib_marts.gin_policies_history` |
+| `cube/model/quotations.yml` | `Quotations` | `gib_marts.gin_quotations_history` |
+| `cube/model/clients.yml` | `Clients` | `crm_marts.tqc_clients_history` |
+| `cube/model/agencies.yml` | `Agencies` | `crm_marts.tqc_agencies_history` |
+
+---
+
+### 9. Reports Service — Reporting UI
+
+The Reports Service is a Node.js web application (running on port 5002, outside Docker) that provides the user-facing reporting interface. It sits on top of both ClickHouse (for raw queries) and Cube (for semantic layer queries).
+
+It has three sections:
+
+**Static** — A sidebar browser for individual records. Select a policy or quotation and see a full formatted report rendered server-side using Handlebars templates. Each report includes the policyholder (fetched from the CRM clients table) and the agent (fetched from the agencies table). Select a client to see a full profile card with all ~300 fields grouped into sections.
+
+**Transactional** — A set of nine pre-built analytical reports (policy status breakdown, agent leaderboard, branch performance, product mix, expiring policies, monthly new business trend, quotation pipeline, top clients, renewal pipeline). Each report runs a vetted SQL query against ClickHouse and renders the result as a Chart.js chart above a formatted data table.
+
+**Adhoc** — A drag-and-drop query builder. Users select a table, drag column chips into "Select Fields" and "Group By" zones, pick aggregations for numeric columns (SUM / AVG / COUNT / etc.), set a row limit, and run the query — all without writing SQL. The backend validates the table against a security allowlist and always appends the SCD filter before executing.
+
+The Reports Service queries Cube through a server-side proxy endpoint (`POST /api/cube/load`) so the Cube API secret is never exposed to the browser. For the Cube Playground and direct API exploration during development, port 4000 is accessible directly.

@@ -11,6 +11,12 @@ import { chQuery, chExec, applySqlFile } from './clickhouse.js'
 const r = Router()
 export default r
 
+const pgPool = new pg.Pool({
+  host: cfg.pgHost, port: cfg.pgPort,
+  user: cfg.pgUser, password: cfg.pgPassword,
+  database: cfg.pgDatabase,
+})
+
 // ── helpers ──────────────────────────────────────────────────────────────────
 
 async function readSources(): Promise<object[]> {
@@ -64,7 +70,7 @@ async function autoDbt(sourceTables: string[], onLine?: (l: string) => void): Pr
   const models = sourceTables.flatMap(t => [`stg_${safeDbtName(t)}`, `${safeDbtName(t)}_history`])
   dbtRunning = true
   try {
-    await runProcess('dbt', ['run', '--profiles-dir', '.', '--select', ...models], cfg.dbtDir, onLine)
+    await runProcess('dbt', ['run', '--profiles-dir', '.', '--target', 'docker', '--select', ...models], cfg.dbtDir, onLine)
   } finally {
     dbtRunning = false
   }
@@ -323,7 +329,7 @@ r.post('/dbt/run', async (req, res) => {
   const selectArgs = models.length ? ['--select', ...models] : []
   const { send, done } = startSSE(res)
   if (auto) send(`▶ Running dbt for ${Math.round(models.length / 2)} loaded tables…`)
-  await runProcess('dbt', ['run', '--profiles-dir', '.', ...selectArgs], cfg.dbtDir, send)
+  await runProcess('dbt', ['run', '--profiles-dir', '.', '--target', 'docker', ...selectArgs], cfg.dbtDir, send)
   done()
 })
 
@@ -438,7 +444,21 @@ r.get('/tables', async (_req, res) => {
 
 r.get('/tables/:database/:table/preview', async (req, res) => {
   const { database, table } = req.params
-  const result = await chQuery(`SELECT * FROM \`${database}\`.\`${table}\` LIMIT 200`)
+  const { column, value } = req.query as Record<string, string>
+
+  let where = ''
+  if (column && value !== undefined && value !== '') {
+    // Validate column exists in this table before using it in the query
+    const colCheck = await chQuery<[string][]>(
+      `SELECT name FROM system.columns WHERE database = '${database}' AND table = '${table}' AND name = '${column.replace(/'/g, "''")}'`
+    )
+    if (colCheck.data.length > 0) {
+      const escaped = value.replace(/'/g, "''")
+      where = `WHERE toString(\`${column}\`) ILIKE '%${escaped}%'`
+    }
+  }
+
+  const result = await chQuery(`SELECT * FROM \`${database}\`.\`${table}\` ${where} LIMIT 200`)
   res.json({ columns: result.meta.map(m => m.name), rows: result.data })
 })
 
@@ -472,4 +492,78 @@ r.get('/events/recent', async (_req, res) => {
   }
   (all as { tsMs: number }[]).sort((a, b) => b.tsMs - a.tsMs)
   res.json(all.slice(0, 50))
+})
+
+// ── sql query ─────────────────────────────────────────────────────────────────
+
+r.post('/query', async (req, res) => {
+  const sql: string = req.body?.sql ?? ''
+  if (!sql.trim()) return res.status(400).json({ error: 'No query provided' })
+  try {
+    const result = await chQuery(sql.trim())
+    res.json({
+      columns: result.meta.map((m: { name: string }) => m.name),
+      rows:    result.data,
+      rows_read: (result as unknown as { rows_read?: number }).rows_read,
+    })
+  } catch (e) {
+    res.status(400).json({ error: String(e) })
+  }
+})
+
+// ── insurance policies — CDC demo ─────────────────────────────────────────────
+
+const MART_SQL = `
+  SELECT policy_id, client_id, status, premium,
+         toString(toDate(toUInt32OrZero(effective_date)))                    AS effective_date,
+         toString(toDateTime(toUInt64OrZero(created_at) / 1000))            AS created_at,
+         toUInt64(toUnixTimestamp(valid_from)) * 1000                        AS ts_ms
+  FROM insurance_marts.policies_history
+  WHERE NOT is_deleted AND valid_to = '2099-12-31 23:59:59'
+  ORDER BY policy_id
+`
+
+r.get('/policies', async (_req, res) => {
+  try {
+    const result = await chQuery<[string, string, string, number, string, string, number][]>(MART_SQL)
+    if (result.data.length > 0) {
+      const rows = result.data.map(([policy_id, client_id, status, premium, effective_date, created_at, ts_ms]) => ({
+        policy_id: Number(policy_id), client_id: Number(client_id), status, premium, effective_date, created_at, ts_ms: Number(ts_ms)
+      }))
+      return res.json({ source: 'mart', rows })
+    }
+  } catch { /* mart not seeded yet */ }
+  const { rows } = await pgPool.query('SELECT * FROM policies ORDER BY policy_id')
+  res.json({ source: 'postgres', rows })
+})
+
+r.put('/policies/:id', async (req, res) => {
+  const id = parseInt(req.params.id)
+  if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' })
+  const { client_id, status, premium, effective_date, created_at } = req.body as Record<string, unknown>
+  await pgPool.query(
+    'UPDATE policies SET client_id=$1, status=$2, premium=$3, effective_date=$4, created_at=$5 WHERE policy_id=$6',
+    [client_id, status, premium, effective_date, created_at, id]
+  )
+  res.json({ ok: true })
+})
+
+r.get('/policies/:id/version', async (req, res) => {
+  const id = parseInt(req.params.id)
+  if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' })
+  try {
+    const result = await chQuery<[number, string, string, number][]>(`
+      SELECT policy_id, status,
+             toString(toDate(toUInt32OrZero(effective_date))),
+             toUInt64(toUnixTimestamp(valid_from)) * 1000
+      FROM insurance_marts.policies_history
+      WHERE policy_id = ${id} AND NOT is_deleted AND valid_to = '2099-12-31 23:59:59'
+      LIMIT 1
+    `)
+    if (result.data.length > 0) {
+      const [, status, effective_date, ts_ms] = result.data[0]
+      return res.json({ found: true, ts_ms: Number(ts_ms), status, effective_date })
+    }
+  } catch { /* mart not ready */ }
+  res.json({ found: false, ts_ms: 0 })
 })

@@ -126,6 +126,35 @@ services:
         soft: 262144
         hard: 262144
 
+  # ── Cube.dev (Semantic Layer / Analytics API) ──────────────────
+  cube:
+    image: cubejs/cube:latest
+    container_name: dw_cube
+    ports:
+      - "4000:4000"   # REST API + Playground UI
+    environment:
+      CUBEJS_DB_TYPE: clickhouse
+      CUBEJS_DB_HOST: clickhouse
+      CUBEJS_DB_PORT: 8123
+      CUBEJS_DB_USER: default
+      CUBEJS_DB_PASS: ""
+      CUBEJS_DB_NAME: default
+      CUBEJS_API_SECRET: gib-warehouse-dev-secret-2024
+      CUBEJS_DEV_MODE: "true"
+      CUBEJS_TELEMETRY: "false"
+    volumes:
+      - ./cube:/cube/conf
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    networks:
+      - dw_network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:4000/livez', r => process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
   # ── Pipeline Admin UI ──────────────────────────────────────────────
   pipeline-ui:
     build:

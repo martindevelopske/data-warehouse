@@ -1,0 +1,73 @@
+cubes:
+  - name: Clients
+    sql: >
+      SELECT *
+      FROM crm_marts.tqc_clients_history
+      WHERE NOT is_deleted
+        AND valid_to = '2099-12-31 23:59:59'
+
+    dimensions:
+      - name: id
+        sql: clnt_code
+        type: number
+        primary_key: true
+
+      - name: name
+        sql: "replaceRegexpAll(clnt_name, '^[.\\\\s]+|[.\\\\s]+$', '')"
+        type: string
+        title: Name
+
+      - name: short_code
+        sql: clnt_sht_desc
+        type: string
+        title: Short Code
+
+      - name: type
+        sql: clnt_type
+        type: string
+        title: Client Type
+
+      - name: status
+        sql: clnt_status
+        type: string
+        title: Status
+
+      - name: gender
+        sql: clnt_gender
+        type: string
+        title: Gender
+
+      - name: nationality
+        sql: clnt_nationality_code
+        type: string
+        title: Nationality
+
+      - name: branch_code
+        sql: clnt_brn_code
+        type: string
+        title: Branch Code
+
+      - name: occupation
+        sql: clnt_occupation
+        type: string
+        title: Occupation
+
+      - name: date_created
+        sql: clnt_date_created
+        type: time
+        title: Date Created
+
+    measures:
+      - name: count
+        type: count
+        title: Number of Clients
+
+      - name: individual_count
+        sql: "CASE WHEN clnt_type = 'Individual' THEN 1 END"
+        type: sum
+        title: Individual Clients
+
+      - name: corporate_count
+        sql: "CASE WHEN clnt_type = 'Corporate' THEN 1 END"
+        type: sum
+        title: Corporate Clients
