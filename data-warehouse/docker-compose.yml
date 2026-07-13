@@ -111,6 +111,8 @@ services:
     ports:
       - "8123:8123"   # HTTP (Play UI)
       - "9000:9000"   # Native protocol (dbt)
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: 1   # keep 'default' user open to the network (POC has no ClickHouse auth elsewhere)
     volumes:
       - ./clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql
       - clickhouse_data:/var/lib/clickhouse

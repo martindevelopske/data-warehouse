@@ -4,6 +4,8 @@ SELECT
   pds_sht_desc,
   pds_injury_desc,
   pds_injury_pct,
+  pds_organization_code,
+  glt_version,
   is_deleted,
   changed_at AS valid_from,
   COALESCE(

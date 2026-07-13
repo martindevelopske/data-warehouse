@@ -10,6 +10,10 @@ export interface Source {
   password: string
   schemas: string[]
   extra?: Record<string, string>
+  // Which tenant this source's database belongs to — every (tenant, entity) pair is a
+  // fully separate database. Optional: sources with no tenant_id are treated as before.
+  tenant_id?: string
+  tenant_name?: string
 }
 
 export interface Status {
@@ -64,36 +68,17 @@ export interface Topic {
 }
 
 export interface Event {
+  source: string
   landingTable: string
   sourceTable: string
   op: string
   tsMs: number | string
   preview: string
+  tenantId?: string
+  tenantName?: string
 }
 
 export interface Preview {
   columns: string[]
   rows: unknown[][]
-}
-
-export interface Policy {
-  policy_id:      number
-  client_id:      number
-  status:         string
-  premium:        string | number
-  effective_date: string
-  created_at:     string
-  ts_ms?:         number
-}
-
-export interface PoliciesResponse {
-  source: 'mart' | 'postgres'
-  rows:   Policy[]
-}
-
-export interface PolicyVersion {
-  found:          boolean
-  ts_ms:          number
-  status?:        string
-  effective_date?: string
 }

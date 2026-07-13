@@ -5,8 +5,6 @@ import Sources from './pages/Sources'
 import Connectors from './pages/Connectors'
 import Warehouse from './pages/Warehouse'
 import Query from './pages/Query'
-import Policies from './pages/Policies'
-import Notifications from './pages/Notifications'
 
 export default function App() {
   return (
@@ -19,8 +17,6 @@ export default function App() {
           <Route path="/connectors" element={<Connectors />} />
           <Route path="/warehouse"  element={<Warehouse />} />
           <Route path="/query"      element={<Query />} />
-          <Route path="/policies"       element={<Policies />} />
-          <Route path="/notifications"  element={<Notifications />} />
           <Route path="/kafka"      element={<EmbedPage title="Kafka UI" src="/kafka-ui" direct="http://localhost:8080/kafka-ui" />} />
           <Route path="*"           element={<Navigate to="/" replace />} />
         </Routes>

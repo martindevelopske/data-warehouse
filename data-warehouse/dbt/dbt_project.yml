@@ -10,6 +10,13 @@ clean-targets: ["target", "dbt_packages"]
 
 models:
   insurance_dw:
+    COP:
+      staging:
+        +materialized: view
+        +schema: cop_staging
+      marts:
+        +materialized: table
+        +schema: cop_marts
     GIB:
       staging:
         +materialized: view
@@ -17,13 +24,6 @@ models:
       marts:
         +materialized: table
         +schema: gib_marts
-    CRM:
-      staging:
-        +materialized: view
-        +schema: crm_staging
-      marts:
-        +materialized: table
-        +schema: crm_marts
     insurance:
       staging:
         +materialized: view

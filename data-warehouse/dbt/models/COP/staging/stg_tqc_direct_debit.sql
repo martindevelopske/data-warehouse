@@ -1,0 +1,42 @@
+-- source: COP.tq_crm.tqc_direct_debit  topic: COP_tq_crm_reference
+SELECT DISTINCT
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DD_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'dd_code')) AS dd_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_REF_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_REF_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_ref_no')) AS dd_ref_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_SENT_YN'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_SENT_YN'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_sent_yn')) AS dd_sent_yn,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_ACNT_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_ACNT_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_acnt_no')) AS dd_acnt_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_BOOK_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_BOOK_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_book_date')) AS dd_book_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_BBR_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DD_BBR_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'dd_bbr_code')) AS dd_bbr_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_status')) AS dd_status,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_RECEIPTED'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_RECEIPTED'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_receipted')) AS dd_receipted,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_VALUE_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_VALUE_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_value_date')) AS dd_value_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_RAISED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_RAISED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_raised_by')) AS dd_raised_by,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_date')) AS dd_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_BNK_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DD_BNK_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'dd_bnk_code')) AS dd_bnk_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_AUTH_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_AUTH_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_auth_by')) AS dd_auth_by,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_AUTH_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_AUTH_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_auth_date')) AS dd_auth_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_AUTHORIZED'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_AUTHORIZED'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_authorized')) AS dd_authorized,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_FILE_GENERATED'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_FILE_GENERATED'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_file_generated')) AS dd_file_generated,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_FILE_NO'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DD_FILE_NO'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'dd_file_no')) AS dd_file_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_GEN_DATE_VALUE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DD_GEN_DATE_VALUE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'dd_gen_date_value')) AS dd_gen_date_value,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_RECEIPT_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_RECEIPT_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_receipt_date')) AS dd_receipt_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_RECEIPT_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_RECEIPT_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_receipt_no')) AS dd_receipt_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_ALLOC_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_ALLOC_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_alloc_status')) AS dd_alloc_status,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_TOTAL_RECORDS'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DD_TOTAL_RECORDS'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'dd_total_records')) AS dd_total_records,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_RECORDS_ALLOCATED'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DD_RECORDS_ALLOCATED'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'dd_records_allocated')) AS dd_records_allocated,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_RECORDS_ALLOC_SUCCESS'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DD_RECORDS_ALLOC_SUCCESS'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'dd_records_alloc_success')) AS dd_records_alloc_success,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_RECORDS_ALLOC_FAIL'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DD_RECORDS_ALLOC_FAIL'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'dd_records_alloc_fail')) AS dd_records_alloc_fail,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_ALLOC_PERCENT'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DD_ALLOC_PERCENT'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'dd_alloc_percent')) AS dd_alloc_percent,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_ALLOC_SUCCESS_PERC'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DD_ALLOC_SUCCESS_PERC'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'dd_alloc_success_perc')) AS dd_alloc_success_perc,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_EST_ALLOC_COMPL_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_EST_ALLOC_COMPL_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_est_alloc_compl_date')) AS dd_est_alloc_compl_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_PROD_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DD_PROD_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'dd_prod_code')) AS dd_prod_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_GROSS_NET_CHARGE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_GROSS_NET_CHARGE'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_gross_net_charge')) AS dd_gross_net_charge,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_REN_BOOK_DATE_TO'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_REN_BOOK_DATE_TO'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_ren_book_date_to')) AS dd_ren_book_date_to,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_REN_BOOK_DATE_FROM'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_REN_BOOK_DATE_FROM'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_ren_book_date_from')) AS dd_ren_book_date_from,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DD_BOOK_DATE_TO'), JSONExtractString(if(op = 'd', before_data, after_data), 'DD_BOOK_DATE_TO'), JSONExtractString(if(op = 'd', before_data, after_data), 'dd_book_date_to')) AS dd_book_date_to,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.COP_tq_crm_reference
+WHERE lower(source_table) = 'tqc_direct_debit'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

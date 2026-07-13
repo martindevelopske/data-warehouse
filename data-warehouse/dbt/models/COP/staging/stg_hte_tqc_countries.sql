@@ -1,0 +1,39 @@
+-- source: COP.tq_crm.hte_tqc_countries  topic: COP_tq_crm_reference
+SELECT DISTINCT
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_ADMIN_REG_MANDATORY'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_ADMIN_REG_MANDATORY'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_admin_reg_mandatory')) AS cou_admin_reg_mandatory,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_DRUG_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_DRUG_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_drug_status')) AS cou_drug_status,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_HIGH_RISK'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_HIGH_RISK'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_high_risk')) AS cou_high_risk,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_SCHEGEN'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_SCHEGEN'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_schegen')) AS cou_schegen,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_UN_SANCTIONED'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_UN_SANCTIONED'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_un_sanctioned')) AS cou_un_sanctioned,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'RN_'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'RN_'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'rn_')) AS rn_,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_BASE_CURR'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'COU_BASE_CURR'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'cou_base_curr')) AS cou_base_curr,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_CLIENT_NUMBER'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'COU_CLIENT_NUMBER'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'cou_client_number')) AS cou_client_number,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'COU_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'cou_code')) AS cou_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_CREATED_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_CREATED_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_created_date')) AS cou_created_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_CURR_SERIAL'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'COU_CURR_SERIAL'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'cou_curr_serial')) AS cou_curr_serial,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_DRUG_WEF_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_DRUG_WEF_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_drug_wef_date')) AS cou_drug_wef_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_DRUG_WET_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_DRUG_WET_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_drug_wet_date')) AS cou_drug_wet_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_HIGH_RISK_WEF_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_HIGH_RISK_WEF_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_high_risk_wef_date')) AS cou_high_risk_wef_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_HIGH_RISK_WET_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_HIGH_RISK_WET_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_high_risk_wet_date')) AS cou_high_risk_wet_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_MOBILE_PREFIX'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'COU_MOBILE_PREFIX'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'cou_mobile_prefix')) AS cou_mobile_prefix,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_MODIFIED_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_MODIFIED_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_modified_date')) AS cou_modified_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_TEL_MAX_LEN'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'COU_TEL_MAX_LEN'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'cou_tel_max_len')) AS cou_tel_max_len,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_TEL_MIN_LEN'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'COU_TEL_MIN_LEN'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'cou_tel_min_len')) AS cou_tel_min_len,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_UN_SANCTIONED_WEF_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_UN_SANCTIONED_WEF_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_un_sanctioned_wef_date')) AS cou_un_sanctioned_wef_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_UN_SANCTIONED_WET_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_UN_SANCTIONED_WET_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_un_sanctioned_wet_date')) AS cou_un_sanctioned_wet_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_ZIP_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'COU_ZIP_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'cou_zip_code')) AS cou_zip_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_ADMIN_REG_TYPE'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_ADMIN_REG_TYPE'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_admin_reg_type')) AS cou_admin_reg_type,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_EMB_CODE'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_EMB_CODE'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_emb_code')) AS cou_emb_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_CREATED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_CREATED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_created_by')) AS cou_created_by,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_MODIFIED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_MODIFIED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_modified_by')) AS cou_modified_by,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_NAME'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_NAME'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_name')) AS cou_name,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_NATIONALITY'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_NATIONALITY'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_nationality')) AS cou_nationality,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_SHT_DESC'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_SHT_DESC'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_sht_desc')) AS cou_sht_desc,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'COU_SUB_ADMIN_REG_TYPE'), JSONExtractString(if(op = 'd', before_data, after_data), 'COU_SUB_ADMIN_REG_TYPE'), JSONExtractString(if(op = 'd', before_data, after_data), 'cou_sub_admin_reg_type')) AS cou_sub_admin_reg_type,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.COP_tq_crm_reference
+WHERE lower(source_table) = 'hte_tqc_countries'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

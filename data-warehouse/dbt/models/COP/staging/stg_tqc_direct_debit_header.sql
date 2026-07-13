@@ -1,0 +1,38 @@
+-- source: COP.tq_crm.tqc_direct_debit_header  topic: COP_tq_crm_reference
+SELECT DISTINCT
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DDH_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'ddh_code')) AS ddh_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_DD_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DDH_DD_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'ddh_dd_code')) AS ddh_dd_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_CLNT_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DDH_CLNT_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'ddh_clnt_code')) AS ddh_clnt_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_CLNT_BBR_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DDH_CLNT_BBR_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'ddh_clnt_bbr_code')) AS ddh_clnt_bbr_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_BBR_BNK_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DDH_BBR_BNK_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'ddh_bbr_bnk_code')) AS ddh_bbr_bnk_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_CLNT_SHT_DESC'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_CLNT_SHT_DESC'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_clnt_sht_desc')) AS ddh_clnt_sht_desc,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_CLNT_NAME'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_CLNT_NAME'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_clnt_name')) AS ddh_clnt_name,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_CLNT_BANK_ACC_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_CLNT_BANK_ACC_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_clnt_bank_acc_no')) AS ddh_clnt_bank_acc_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_BBR_BRANCH_NAME'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_BBR_BRANCH_NAME'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_bbr_branch_name')) AS ddh_bbr_branch_name,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_BBR_SHT_DESC'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_BBR_SHT_DESC'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_bbr_sht_desc')) AS ddh_bbr_sht_desc,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_BBR_REF_CODE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_BBR_REF_CODE'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_bbr_ref_code')) AS ddh_bbr_ref_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_TOT_AMT'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DDH_TOT_AMT'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'ddh_tot_amt')) AS ddh_tot_amt,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_status')) AS ddh_status,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_RECEIPTED'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_RECEIPTED'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_receipted')) AS ddh_receipted,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_FAIL_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_FAIL_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_fail_date')) AS ddh_fail_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_FAIL_UPDATED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_FAIL_UPDATED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_fail_updated_by')) AS ddh_fail_updated_by,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_FAIL_UPDATE_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_FAIL_UPDATE_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_fail_update_date')) AS ddh_fail_update_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_FAIL_REMARKS'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_FAIL_REMARKS'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_fail_remarks')) AS ddh_fail_remarks,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_RELAUNCH_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_RELAUNCH_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_relaunch_date')) AS ddh_relaunch_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_RELAUNCH_STOP_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_RELAUNCH_STOP_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_relaunch_stop_date')) AS ddh_relaunch_stop_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_RELAUNCHED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_RELAUNCHED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_relaunched_by')) AS ddh_relaunched_by,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_RELAUNCH_STOPED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_RELAUNCH_STOPED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_relaunch_stoped_by')) AS ddh_relaunch_stoped_by,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_INITIAL_BOOK_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_INITIAL_BOOK_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_initial_book_date')) AS ddh_initial_book_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_PREV_DDH_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DDH_PREV_DDH_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'ddh_prev_ddh_code')) AS ddh_prev_ddh_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_ACC_HOLDER'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_ACC_HOLDER'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_acc_holder')) AS ddh_acc_holder,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_AMOUNT'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DDH_AMOUNT'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'ddh_amount')) AS ddh_amount,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_PROD_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DDH_PROD_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'ddh_prod_code')) AS ddh_prod_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_IPOL_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'DDH_IPOL_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'ddh_ipol_code')) AS ddh_ipol_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'DDH_DEDUCTION_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'DDH_DEDUCTION_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'ddh_deduction_date')) AS ddh_deduction_date,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.COP_tq_crm_reference
+WHERE lower(source_table) = 'tqc_direct_debit_header'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

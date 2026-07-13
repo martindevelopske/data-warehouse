@@ -1,4 +1,4 @@
--- source: CRM.tq_crm.toad_plan_table  topic: CRM_tq_crm_reference
+-- source: GIB.tq_gis.toad_plan_table  topic: GIB_tq_gis_reference
 SELECT DISTINCT
   JSONExtractString(if(op = 'd', before_data, after_data), 'statement_id') AS statement_id,
   JSONExtractFloat(if(op = 'd', before_data, after_data), 'plan_id')   AS plan_id,
@@ -35,10 +35,11 @@ SELECT DISTINCT
   JSONExtractString(if(op = 'd', before_data, after_data), 'projection') AS projection,
   JSONExtractFloat(if(op = 'd', before_data, after_data), 'time')      AS time,
   JSONExtractString(if(op = 'd', before_data, after_data), 'qblock_name') AS qblock_name,
+  JSONExtractString(if(op = 'd', before_data, after_data), 'other_xml') AS other_xml,
   op = 'd'                                                               AS is_deleted,
   op,
   toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
-FROM raw.CRM_tq_crm_reference
+FROM raw.GIB_tq_gis_reference
 WHERE source_table = 'toad_plan_table'
   AND op IN ('c', 'u', 'd', 'r')
   AND (after_data != '' OR before_data != '')

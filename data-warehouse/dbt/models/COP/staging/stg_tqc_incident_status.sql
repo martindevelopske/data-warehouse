@@ -1,0 +1,40 @@
+-- source: COP.tq_crm.tqc_incident_status  topic: COP_tq_crm_reference
+SELECT DISTINCT
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'INCS_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'incs_code')) AS incs_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_INC_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'INCS_INC_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'incs_inc_code')) AS incs_inc_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_ICTY_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'INCS_ICTY_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'incs_icty_code')) AS incs_icty_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_ICTY_SHT_DESC'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_ICTY_SHT_DESC'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_icty_sht_desc')) AS incs_icty_sht_desc,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_ICTY_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_ICTY_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_icty_date')) AS incs_icty_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_ICTY_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_ICTY_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_icty_by')) AS incs_icty_by,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_ALLOC_TO'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_ALLOC_TO'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_alloc_to')) AS incs_alloc_to,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_ALLOC_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_ALLOC_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_alloc_date')) AS incs_alloc_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_REFERAL_INCS_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'INCS_REFERAL_INCS_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'incs_referal_incs_code')) AS incs_referal_incs_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_ACKNOWLEDGED'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_ACKNOWLEDGED'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_acknowledged')) AS incs_acknowledged,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_EXP_ACT_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_EXP_ACT_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_exp_act_date')) AS incs_exp_act_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_ESCALATION_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_ESCALATION_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_escalation_date')) AS incs_escalation_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_PRIORITY'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_PRIORITY'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_priority')) AS incs_priority,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_status')) AS incs_status,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_STATUS_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_STATUS_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_status_date')) AS incs_status_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_COMMENTS'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_COMMENTS'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_comments')) AS incs_comments,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_DEP_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'INCS_DEP_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'incs_dep_code')) AS incs_dep_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_IDEP_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'INCS_IDEP_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'incs_idep_code')) AS incs_idep_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_SYS_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'INCS_SYS_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'incs_sys_code')) AS incs_sys_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_DISP_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_DISP_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_disp_date')) AS incs_disp_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_CHEQUE_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_CHEQUE_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_cheque_no')) AS incs_cheque_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_DESTINATION'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_DESTINATION'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_destination')) AS incs_destination,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_DISP_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_DISP_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_disp_by')) AS incs_disp_by,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_CHEQUE_AMT'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'INCS_CHEQUE_AMT'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'incs_cheque_amt')) AS incs_cheque_amt,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_CHEQUE_PAYEE'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_CHEQUE_PAYEE'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_cheque_payee')) AS incs_cheque_payee,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_FROM_TRANS'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_FROM_TRANS'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_from_trans')) AS incs_from_trans,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_ESCALATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_ESCALATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_escalate')) AS incs_escalate,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_CURRENT_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_CURRENT_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_current_status')) AS incs_current_status,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_CHEQUE_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_CHEQUE_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_cheque_date')) AS incs_cheque_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_CHEQUE_UPDT_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_CHEQUE_UPDT_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_cheque_updt_date')) AS incs_cheque_updt_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'INCS_CHEQUE_UPDTD_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'INCS_CHEQUE_UPDTD_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'incs_cheque_updtd_by')) AS incs_cheque_updtd_by,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.COP_tq_crm_reference
+WHERE lower(source_table) = 'tqc_incident_status'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

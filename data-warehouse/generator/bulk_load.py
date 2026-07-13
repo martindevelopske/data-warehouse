@@ -13,6 +13,7 @@ Usage:
 import argparse
 import datetime
 import json
+import os
 import sys
 import time
 import urllib.parse
@@ -23,7 +24,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).parent.parent
-CLICKHOUSE_URL = 'http://localhost:8123'
+CLICKHOUSE_URL = os.environ.get('CLICKHOUSE_URL', 'http://localhost:8123')
 
 
 def build_table_map(source_name: str) -> dict:

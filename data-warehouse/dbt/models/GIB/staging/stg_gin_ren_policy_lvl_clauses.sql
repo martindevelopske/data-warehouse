@@ -1,4 +1,4 @@
--- source: GIB.tq_gis.gin_ren_policy_lvl_clauses  topic: GIB_tq_gis_medium
+-- source: GIB.tq_gis.gin_ren_policy_lvl_clauses  topic: GIB_tq_gis_reference
 SELECT DISTINCT
   JSONExtractFloat(if(op = 'd', before_data, after_data), 'plcl_sbcl_cls_code') AS plcl_sbcl_cls_code,
   JSONExtractFloat(if(op = 'd', before_data, after_data), 'plcl_sbcl_scl_code') AS plcl_sbcl_scl_code,
@@ -20,7 +20,7 @@ SELECT DISTINCT
   op = 'd'                                                               AS is_deleted,
   op,
   toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
-FROM raw.GIB_tq_gis_medium
+FROM raw.GIB_tq_gis_reference
 WHERE source_table = 'gin_ren_policy_lvl_clauses'
   AND op IN ('c', 'u', 'd', 'r')
   AND (after_data != '' OR before_data != '')

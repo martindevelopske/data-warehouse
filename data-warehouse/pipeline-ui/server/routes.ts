@@ -11,12 +11,6 @@ import { chQuery, chExec, applySqlFile } from './clickhouse.js'
 const r = Router()
 export default r
 
-const pgPool = new pg.Pool({
-  host: cfg.pgHost, port: cfg.pgPort,
-  user: cfg.pgUser, password: cfg.pgPassword,
-  database: cfg.pgDatabase,
-})
-
 // ── helpers ──────────────────────────────────────────────────────────────────
 
 async function readSources(): Promise<object[]> {
@@ -63,7 +57,12 @@ function startSSE(res: import('express').Response) {
 
 const lastDbtRun  = new Map<string, number>()   // source_table → ts_ms of last dbt run
 let   dbtRunning  = false
-const safeDbtName = (s: string) => s.replace(/[^a-zA-Z0-9_]/g, '_')
+// .toLowerCase(): source_table values read back from ClickHouse reflect
+// whatever case the ingestion path wrote (Debezium's Oracle CDC preserves the
+// DB's native uppercase identifiers), but our dbt model files are always
+// named using the generator's lowercase-normalized table names — comparing
+// the two case-sensitively means Oracle-sourced tables never match.
+const safeDbtName = (s: string) => s.toLowerCase().replace(/[^a-zA-Z0-9_]/g, '_')
 
 async function autoDbt(sourceTables: string[], onLine?: (l: string) => void): Promise<void> {
   if (sourceTables.length === 0 || dbtRunning) return
@@ -119,13 +118,98 @@ async function cdcDbtWatch(): Promise<void> {
         for (const [st, maxTs] of rows.data) { if (st) lastDbtRun.set(st, maxTs) }
       } catch { /* skip */ }
     }
-    console.log(`[auto-dbt] Initialized — watching ${lastDbtRun.size} table(s), checking every 1 min`)
+    console.log(`[auto-dbt] Initialized — watching ${lastDbtRun.size} table(s), checking every 10s`)
   } catch (e) {
     console.error('[auto-dbt] Init error:', e)
   }
 })()
 
-setInterval(cdcDbtWatch, 60 * 1000)
+setInterval(cdcDbtWatch, 10 * 1000)
+
+// ── tenant lifecycle watcher ──────────────────────────────────────────────────
+// Same shape as cdcDbtWatch/pollLiveChanges above: poll a cheap signal on an
+// interval, diff against in-memory state, act only on deltas. Add more entries
+// to TENANT_GROUPS to onboard additional entity types — no other code changes
+// needed, since each entry drives generate.py's --tenant-group/--list-tenants
+// generically by entity name.
+
+const TENANT_GROUPS: Array<{ entity: string; schemas: string }> = [
+  { entity: 'GENERAL_INSURANCE', schemas: 'TQ_GIS' },
+]
+
+const knownTenantsByEntity = new Map<string, Set<string>>()
+let tenantWatchRunning = false
+
+// Returns null (not []) on a registry-unreachable error, so the watcher can
+// skip this tick rather than mistake "registry down" for "zero tenants" and
+// wrongly treat every previously-known tenant as having disappeared.
+async function listTenantIds(entity: string, schemas: string): Promise<string[] | null> {
+  const lines = await runProcess('python3', [cfg.generator, '--list-tenants', entity, '--schemas', schemas], cfg.workspace)
+  const errorLine = lines.find(l => l.startsWith('ERROR:'))
+  if (errorLine) {
+    console.error(`[tenant-watch] ${entity}: ${errorLine}`)
+    return null
+  }
+  const jsonLine = lines.find(l => l.trim().startsWith('['))
+  return jsonLine ? JSON.parse(jsonLine) : []
+}
+
+// Reuses the existing per-source deploy route rather than reimplementing its
+// ClickHouse-setup + connector-registration steps here.
+async function onboardNewTenant(entity: string, tenantId: string): Promise<void> {
+  const sourceName = `${entity}__${tenantId.replace(/[^a-zA-Z0-9_]/g, '_')}`
+  try {
+    const res = await fetch(`http://localhost:${cfg.port}/api/sources/${sourceName}/deploy`, { method: 'POST' })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    await res.text()   // drain the SSE body so the connection closes cleanly
+    console.log(`[tenant-watch] deployed ${sourceName}`)
+  } catch (e) {
+    console.error(`[tenant-watch] deploy failed for ${sourceName}:`, e)
+  }
+}
+
+async function tenantWatch(): Promise<void> {
+  if (tenantWatchRunning) return
+  tenantWatchRunning = true
+  try {
+    for (const { entity, schemas } of TENANT_GROUPS) {
+      const current = await listTenantIds(entity, schemas)
+      if (current === null) continue   // registry unreachable this tick — retry next tick
+      const known = knownTenantsByEntity.get(entity) ?? new Set<string>()
+      const added = current.filter(t => !known.has(t))
+      if (added.length > 0) {
+        console.log(`[tenant-watch] new tenant(s) for ${entity}: ${added.join(', ')}`)
+        await runProcess('python3', [cfg.generator, '--tenant-group', entity, '--schemas', schemas], cfg.workspace,
+          l => console.log(`[tenant-watch] ${l}`))
+        for (const tenantId of added) await onboardNewTenant(entity, tenantId)
+      }
+      // Tenants that disappeared: log only, no automatic teardown — avoid
+      // destroying a tenant's landed history on a transient registry blip.
+      for (const t of known) {
+        if (!current.includes(t)) console.log(`[tenant-watch] ${entity} tenant ${t} no longer listed — leaving its data untouched`)
+      }
+      knownTenantsByEntity.set(entity, new Set(current))
+    }
+  } finally {
+    tenantWatchRunning = false
+  }
+}
+
+// Seed known tenants at startup so the first tick doesn't treat every existing tenant as "new"
+;(async () => {
+  for (const { entity, schemas } of TENANT_GROUPS) {
+    const current = await listTenantIds(entity, schemas)
+    if (current) {
+      knownTenantsByEntity.set(entity, new Set(current))
+      console.log(`[tenant-watch] Initialized — watching ${current.length} tenant(s) for ${entity}`)
+    } else {
+      console.log(`[tenant-watch] Initial registry check for ${entity} failed — will retry on next tick`)
+    }
+  }
+})()
+
+// Tenant provisioning isn't CDC-latency-sensitive — a 5 minute interval is plenty.
+setInterval(tenantWatch, 5 * 60 * 1000)
 
 // ── status ────────────────────────────────────────────────────────────────────
 
@@ -143,9 +227,17 @@ r.get('/status', async (_req, res) => {
 
   const sources = sourcesResp.status === 'fulfilled' ? sourcesResp.value : []
   const connectors = connResp.status === 'fulfilled' ? connResp.value as Record<string, unknown> : {}
-  const running = Object.values(connectors).filter(
-    (v: unknown) => (v as { status?: { connector?: { state?: string } } })?.status?.connector?.state === 'RUNNING'
-  ).length
+  // Kafka Connect models connector state and task state independently — a
+  // connector can stay "RUNNING" (the coordinator/config is alive) even
+  // after its actual task has crashed and shows "FAILED" (no data is
+  // moving). Counting connector.state alone reports a crashed connector as
+  // running.
+  type ConnStatus = { status?: { connector?: { state?: string }; tasks?: Array<{ state?: string }> } }
+  const running = Object.values(connectors).filter((v: unknown) => {
+    const c = v as ConnStatus
+    const tasks = c.status?.tasks ?? []
+    return c.status?.connector?.state === 'RUNNING' && tasks.length > 0 && tasks.every(t => t.state === 'RUNNING')
+  }).length
   const topicsData = topicsResp.status === 'fulfilled' ? topicsResp.value : null
   const topics = topicsData ? (topicsData.data[0] as unknown[])[0] : 0
   const rowsData = rowsResp.status === 'fulfilled' ? rowsResp.value : null
@@ -171,6 +263,40 @@ r.post('/sources', async (req, res) => {
   res.json(req.body)
 })
 
+// Test connectivity to a source's DB without persisting it to sources.yml.
+r.post('/sources/test', async (req, res) => {
+  const source = req.body as Record<string, unknown>
+  if (!source?.type || !source?.host) {
+    return res.status(400).json({ ok: false, error: 'Missing type or host' })
+  }
+
+  const scriptPath = path.join(cfg.workspace, 'generator/test_connection.py')
+  const result = await new Promise<{ ok: boolean; error?: string }>((resolve) => {
+    let settled = false
+    const settle = (v: { ok: boolean; error?: string }) => { if (!settled) { settled = true; resolve(v) } }
+
+    const proc = spawn('python3', [scriptPath], { cwd: cfg.workspace })
+    let out = ''
+    const timer = setTimeout(() => {
+      proc.kill()
+      settle({ ok: false, error: 'Connection attempt timed out after 10s' })
+    }, 10000)
+
+    proc.stdout.on('data', d => { out += d.toString() })
+    proc.stderr.on('data', d => { out += d.toString() })
+    proc.on('close', () => {
+      clearTimeout(timer)
+      try { settle(JSON.parse(out.trim())) }
+      catch { settle({ ok: false, error: out.trim() || 'Unknown error' }) }
+    })
+
+    proc.stdin.write(JSON.stringify(source))
+    proc.stdin.end()
+  })
+
+  res.json(result)
+})
+
 r.put('/sources/:name', async (req, res) => {
   const sources = await readSources() as Record<string, unknown>[]
   const idx = sources.findIndex(s => s.name === req.params.name)
@@ -189,21 +315,32 @@ r.delete('/sources/:name', async (req, res) => {
 r.post('/sources/:name/columns', async (req, res) => {
   const { schema, table } = req.body as { schema: string; table: string }
   const lines = await runProcess('python3', [path.join(cfg.workspace, 'generator/introspect_columns.py'), req.params.name, schema, table], cfg.workspace)
+  const output = lines.join('')
+  let parsed: unknown
   try {
-    res.json(JSON.parse(lines.join('')))
+    parsed = JSON.parse(output)
   } catch {
-    res.status(500).json({ error: lines.join('') || 'Failed' })
+    return res.status(500).json({ error: output || 'Failed' })
   }
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && 'error' in parsed) {
+    return res.status(502).json(parsed)
+  }
+  res.json(parsed)
 })
 
 r.post('/sources/:name/inspect', async (req, res) => {
   const lines = await runProcess('python3', [path.join(cfg.workspace, 'generator/introspect.py'), req.params.name], cfg.workspace)
   const output = lines.join('')
+  let parsed: unknown
   try {
-    res.json(JSON.parse(output))
+    parsed = JSON.parse(output)
   } catch {
-    res.status(500).json({ error: output || 'Inspection failed' })
+    return res.status(500).json({ error: output || 'Inspection failed' })
   }
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && 'error' in parsed) {
+    return res.status(502).json(parsed)
+  }
+  res.json(parsed)
 })
 
 // ── deploy (per-source: generator + clickhouse + connectors) ─────────────────
@@ -261,7 +398,7 @@ r.post('/sources/:name/deploy', async (req, res) => {
         if (t) sourceTables.add(t)
       }
     }
-    const safeName = (s: string) => s.replace(/[^a-zA-Z0-9_]/g, '_')
+    const safeName = (s: string) => s.toLowerCase().replace(/[^a-zA-Z0-9_]/g, '_')
     let cleared = 0
     for (const t of sourceTables) {
       try {
@@ -310,7 +447,8 @@ r.post('/dbt/run', async (req, res) => {
   const auto: boolean  = req.body?.auto ?? false
 
   if (auto) {
-    const safeName = (s: string) => s.replace(/[^a-zA-Z0-9_]/g, '_')
+    // See safeDbtName's comment above for why .toLowerCase() matters here.
+    const safeName = (s: string) => s.toLowerCase().replace(/[^a-zA-Z0-9_]/g, '_')
     const rawTables = await chQuery<[string][]>(
       "SELECT name FROM system.tables WHERE database = 'raw' AND engine LIKE '%MergeTree%'"
     )
@@ -478,20 +616,211 @@ r.get('/topics', async (_req, res) => {
 // ── recent events ─────────────────────────────────────────────────────────────
 
 r.get('/events/recent', async (_req, res) => {
+  res.json(await fetchRecentEvents(50))
+})
+
+// ── live change feed (SSE) ────────────────────────────────────────────────────
+// Single shared poller broadcasts to every connected client, rather than each
+// client polling ClickHouse independently — keeps this cheap regardless of how
+// many browser tabs have the dashboard open.
+
+interface LiveChangeEvent {
+  source: string
+  landingTable: string
+  sourceTable: string
+  op: string
+  tsMs: number
+  preview: string
+  tenantId?: string
+  tenantName?: string
+}
+
+interface SourceMeta { name: string; tenant_id?: string; tenant_name?: string }
+
+// Cheap, short-lived cache — sources.yml changes rarely (only on source
+// add/edit/tenant-onboard), so re-reading it on every single event isn't
+// worth it, but a long cache would show stale tenant tags after an edit.
+let sourceMetaCache: SourceMeta[] = []
+let sourceMetaCacheAt = 0
+
+async function getSourceMeta(): Promise<SourceMeta[]> {
+  if (Date.now() - sourceMetaCacheAt < 5000) return sourceMetaCache
+  const sources = await readSources() as Array<Record<string, unknown>>
+  sourceMetaCache = sources.map(s => ({
+    name: String(s.name),
+    tenant_id: s.tenant_id ? String(s.tenant_id) : undefined,
+    tenant_name: s.tenant_name ? String(s.tenant_name) : undefined,
+  }))
+  sourceMetaCacheAt = Date.now()
+  return sourceMetaCache
+}
+
+// Landing table names are `${sourceName}_${schema}_${volumeClass}` — sourceName
+// itself can contain underscores (e.g. a tenant-onboarded "GENERAL_INSURANCE__acme"),
+// so naively splitting on the first "_" breaks for those. Matching against the
+// known source list and picking the longest matching prefix handles both the
+// simple static sources (insurance/GIB/COP) and underscore-containing ones.
+function resolveSource(landingTable: string, sourceMeta: SourceMeta[]): { source: string; tenantId?: string; tenantName?: string } {
+  let best: SourceMeta | null = null
+  for (const s of sourceMeta) {
+    if (landingTable === s.name || landingTable.startsWith(s.name + '_')) {
+      if (!best || s.name.length > best.name.length) best = s
+    }
+  }
+  if (best) return { source: best.name, tenantId: best.tenant_id, tenantName: best.tenant_name }
+  return { source: landingTable.split('_')[0] } // fallback if sources.yml is unreadable
+}
+
+// Table names only ever contain [A-Za-z0-9_] in practice — validating against
+// that before interpolating into SQL closes off injection via the client-supplied
+// ?exclude= query param, rather than relying on escaping alone.
+const SAFE_TABLE_NAME = /^[A-Za-z0-9_]+$/
+
+function buildExcludeClause(excludeTables: Set<string>): string {
+  const safe = [...excludeTables].filter(t => SAFE_TABLE_NAME.test(t))
+  if (safe.length === 0) return ''
+  return `AND lower(source_table) NOT IN (${safe.map(t => `'${t.toLowerCase()}'`).join(',')})`
+}
+
+async function fetchRecentEvents(limit: number, excludeTables: Set<string> = new Set()): Promise<LiveChangeEvent[]> {
   const tables = await chQuery<[string, string][]>(
     "SELECT database, name FROM system.tables WHERE database = 'raw' AND engine LIKE '%MergeTree%' ORDER BY name"
   )
-  const all: unknown[] = []
-  for (const [db, table] of tables.data) {
+  // Excluding noisy tables (e.g. a workflow engine's internal log table) at the
+  // SQL level, not just client-side, matters here: this query takes the top N
+  // most-recent rows per landing table. If one source_table writes far more
+  // often than everything else sharing its landing table, it can fill the
+  // entire LIMIT on its own — filtering it out only in the browser then leaves
+  // an empty-looking feed on every fresh page load until other, rarer tables'
+  // events happen to arrive live.
+  const excludeClause = buildExcludeClause(excludeTables)
+  const sourceMeta = await getSourceMeta()
+  // Deliberately omit after_data — see the comment in pollLiveChanges. Same cost applies here,
+  // and EventSource auto-reconnects on any hiccup, which would re-trigger this on every retry.
+  const perTable = await Promise.all(tables.data.map(async ([db, table]) => {
     try {
-      const r = await chQuery(`SELECT source_table, op, ts_ms, after_data FROM ${db}.${table} ORDER BY ts_ms DESC LIMIT 10`)
-      for (const [sourceTable, op, tsMs, afterData] of r.data as [string, string, number, string][]) {
-        all.push({ landingTable: table, sourceTable, op, tsMs, preview: (afterData ?? '').slice(0, 120) })
+      const res = await chQuery(`SELECT source_table, op, ts_ms FROM ${db}.\`${table}\` WHERE 1=1 ${excludeClause} ORDER BY ts_ms DESC LIMIT ${limit}`)
+      const { source, tenantId, tenantName } = resolveSource(table, sourceMeta)
+      return (res.data as [string, string, number][]).map(([sourceTable, op, tsMs]) =>
+        ({ source, landingTable: table, sourceTable, op, tsMs, preview: '', tenantId, tenantName }))
+    } catch {
+      return [] // table may be empty
+    }
+  }))
+  const all = perTable.flat()
+  all.sort((a, b) => b.tsMs - a.tsMs)
+  return all.slice(0, limit)
+}
+
+const liveClients = new Set<import('express').Response>()
+// Only broadcast changes newer than server-start time — history is sent separately on connect.
+let liveSinceTs = Date.now()
+
+let pollInFlight = false
+
+async function pollLiveChanges(): Promise<void> {
+  if (liveClients.size === 0 || pollInFlight) return
+  pollInFlight = true
+  try {
+    const tables = await chQuery<[string, string][]>(
+      "SELECT database, name FROM system.tables WHERE database = 'raw' AND engine LIKE '%MergeTree%'"
+    )
+    // Deliberately omit after_data here: these raw tables are ORDER BY (source_table, ts_ms),
+    // so ts_ms isn't the leading sort key — any query touching after_data while filtering/sorting
+    // by ts_ms forces ClickHouse to decompress that column across effectively the whole table
+    // (~1-1.7s per table, confirmed independent of LIMIT). Without it this is a ~10ms scan of a
+    // small integer column, which is what keeps a 2s poll interval safe across 9+ tables.
+    const sourceMeta = await getSourceMeta()
+    const perTable = await Promise.all(tables.data.map(async ([db, table]) => {
+      try {
+        const res = await chQuery(
+          `SELECT source_table, op, ts_ms FROM ${db}.\`${table}\` WHERE ts_ms > ${liveSinceTs} ORDER BY ts_ms ASC LIMIT 500`
+        )
+        const { source, tenantId, tenantName } = resolveSource(table, sourceMeta)
+        return (res.data as [string, string, number][]).map(([sourceTable, op, tsMs]) =>
+          ({ source, landingTable: table, sourceTable, op, tsMs, preview: '', tenantId, tenantName }))
+      } catch {
+        return [] // empty table
       }
-    } catch { /* table may be empty */ }
+    }))
+    const fresh = perTable.flat()
+    if (fresh.length > 0) {
+      fresh.sort((a, b) => a.tsMs - b.tsMs)
+      liveSinceTs = fresh[fresh.length - 1].tsMs
+      const payload = `data: ${JSON.stringify({ type: 'change', events: fresh })}\n\n`
+      for (const client of liveClients) client.write(payload)
+    }
+  } catch (e) {
+    console.error('[live-changes] poll error:', e)
+  } finally {
+    pollInFlight = false
   }
-  (all as { tsMs: number }[]).sort((a, b) => b.tsMs - a.tsMs)
-  res.json(all.slice(0, 50))
+}
+
+setInterval(pollLiveChanges, 2000)
+
+r.get('/events/stream', async (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream')
+  res.setHeader('Cache-Control', 'no-cache')
+  res.setHeader('Connection', 'keep-alive')
+  res.setHeader('X-Accel-Buffering', 'no')
+  res.flushHeaders()
+
+  // Per-client exclusion list (tables the browser has hidden), so a table the
+  // user hid doesn't crowd the initial snapshot out from under them on refresh
+  // — see buildExcludeClause's comment. Ongoing live pushes stay a single
+  // shared broadcast to every client (unaffected by this) and keep being
+  // filtered client-side, same as before.
+  const excludeParam = typeof req.query.exclude === 'string' ? req.query.exclude : ''
+  const excludeTables = new Set(excludeParam.split(',').map(t => t.trim()).filter(Boolean))
+
+  // fetchRecentEvents already returns newest-first — that's the same invariant
+  // the client keeps events in (new "change" pushes get prepended to the
+  // front), so this must NOT be reversed before sending.
+  const history = await fetchRecentEvents(50, excludeTables)
+  res.write(`data: ${JSON.stringify({ type: 'history', events: history })}\n\n`)
+
+  liveClients.add(res)
+  req.on('close', () => liveClients.delete(res))
+})
+
+// A targeted single-row lookup, unlike the bulk queries above — filtering by an
+// exact (source_table, ts_ms) DOES let ClickHouse use the raw tables' primary
+// index (ORDER BY (source_table, ts_ms)) to jump straight to the right granule,
+// so reading before_data/after_data here is cheap even though it's expensive
+// in the bulk "recent N across every table" queries above.
+r.get('/events/detail', async (req, res) => {
+  const landingTable = String(req.query.landingTable || '')
+  const sourceTable = String(req.query.sourceTable || '')
+  const tsMs = String(req.query.tsMs || '')
+  if (!SAFE_TABLE_NAME.test(landingTable)) return res.status(400).json({ error: 'Invalid landingTable' })
+  if (!/^\d+$/.test(tsMs)) return res.status(400).json({ error: 'Invalid tsMs' })
+
+  const escapedSourceTable = sourceTable.replace(/'/g, "''")
+  try {
+    const result = await chQuery<[string, string, string][]>(
+      `SELECT op, before_data, after_data FROM raw.\`${landingTable}\` WHERE source_table = '${escapedSourceTable}' AND ts_ms = ${tsMs} LIMIT 1`
+    )
+    const row = result.data[0]
+    if (!row) return res.status(404).json({ error: 'Record not found for that exact timestamp' })
+    const [op, beforeData, afterData] = row
+    // Strip the __op/__ts_ms/__before/__table keys Debezium's ExtractNewRecordState
+    // injects into the payload — those are pipeline metadata, not record fields, and
+    // showing them alongside real columns here would just be noise.
+    const stripMeta = (obj: Record<string, unknown> | null) => {
+      if (!obj) return null
+      const clean: Record<string, unknown> = {}
+      for (const [k, v] of Object.entries(obj)) if (!k.startsWith('__')) clean[k] = v
+      return clean
+    }
+    res.json({
+      op,
+      before: stripMeta(beforeData ? JSON.parse(beforeData) : null),
+      after: stripMeta(afterData ? JSON.parse(afterData) : null),
+    })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
 })
 
 // ── sql query ─────────────────────────────────────────────────────────────────
@@ -509,61 +838,4 @@ r.post('/query', async (req, res) => {
   } catch (e) {
     res.status(400).json({ error: String(e) })
   }
-})
-
-// ── insurance policies — CDC demo ─────────────────────────────────────────────
-
-const MART_SQL = `
-  SELECT policy_id, client_id, status, premium,
-         toString(toDate(toUInt32OrZero(effective_date)))                    AS effective_date,
-         toString(toDateTime(toUInt64OrZero(created_at) / 1000))            AS created_at,
-         toUInt64(toUnixTimestamp(valid_from)) * 1000                        AS ts_ms
-  FROM insurance_marts.policies_history
-  WHERE NOT is_deleted AND valid_to = '2099-12-31 23:59:59'
-  ORDER BY policy_id
-`
-
-r.get('/policies', async (_req, res) => {
-  try {
-    const result = await chQuery<[string, string, string, number, string, string, number][]>(MART_SQL)
-    if (result.data.length > 0) {
-      const rows = result.data.map(([policy_id, client_id, status, premium, effective_date, created_at, ts_ms]) => ({
-        policy_id: Number(policy_id), client_id: Number(client_id), status, premium, effective_date, created_at, ts_ms: Number(ts_ms)
-      }))
-      return res.json({ source: 'mart', rows })
-    }
-  } catch { /* mart not seeded yet */ }
-  const { rows } = await pgPool.query('SELECT * FROM policies ORDER BY policy_id')
-  res.json({ source: 'postgres', rows })
-})
-
-r.put('/policies/:id', async (req, res) => {
-  const id = parseInt(req.params.id)
-  if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' })
-  const { client_id, status, premium, effective_date, created_at } = req.body as Record<string, unknown>
-  await pgPool.query(
-    'UPDATE policies SET client_id=$1, status=$2, premium=$3, effective_date=$4, created_at=$5 WHERE policy_id=$6',
-    [client_id, status, premium, effective_date, created_at, id]
-  )
-  res.json({ ok: true })
-})
-
-r.get('/policies/:id/version', async (req, res) => {
-  const id = parseInt(req.params.id)
-  if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' })
-  try {
-    const result = await chQuery<[number, string, string, number][]>(`
-      SELECT policy_id, status,
-             toString(toDate(toUInt32OrZero(effective_date))),
-             toUInt64(toUnixTimestamp(valid_from)) * 1000
-      FROM insurance_marts.policies_history
-      WHERE policy_id = ${id} AND NOT is_deleted AND valid_to = '2099-12-31 23:59:59'
-      LIMIT 1
-    `)
-    if (result.data.length > 0) {
-      const [, status, effective_date, ts_ms] = result.data[0]
-      return res.json({ found: true, ts_ms: Number(ts_ms), status, effective_date })
-    }
-  } catch { /* mart not ready */ }
-  res.json({ found: false, ts_ms: 0 })
 })

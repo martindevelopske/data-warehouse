@@ -5,6 +5,7 @@ import type { Source, SourceSchema, LoadableTable } from '../types'
 const BLANK: Source = {
   name: '', type: 'postgres', host: '', connector_host: '', port: 5432,
   database: '', user: '', password: '', schemas: ['public'],
+  tenant_id: '', tenant_name: '',
 }
 
 const PORT_DEFAULTS: Record<string, number> = {
@@ -23,13 +24,26 @@ export default function Sources() {
   const [inspectBusy, setIBusy]     = useState<string | null>(null)
   const [bulkSource, setBulkSource] = useState<Source | null>(null)
   const [deployConfirm, setDeployConfirm] = useState<Source | null>(null)
+  const [testState, setTestState] = useState<{ state: 'idle' | 'testing' | 'ok' | 'error'; error?: string }>({ state: 'idle' })
 
   useEffect(() => { api.sources().then(setSources) }, [])
   useEffect(() => { logRef.current?.scrollTo(0, logRef.current.scrollHeight) }, [log])
+  useEffect(() => { setTestState({ state: 'idle' }) }, [form])
 
-  const openAdd = () => { setForm(BLANK); setEditing(null); setModal(true) }
-  const openEdit = (s: Source) => { setForm({ ...s }); setEditing(s.name); setModal(true) }
+  const openAdd = () => { setForm(BLANK); setEditing(null); setModal(true); setTestState({ state: 'idle' }) }
+  const openEdit = (s: Source) => { setForm({ ...s }); setEditing(s.name); setModal(true); setTestState({ state: 'idle' }) }
   const closeModal = () => { setModal(false); setEditing(null) }
+
+  const handleTestConnection = async () => {
+    setTestState({ state: 'testing' })
+    try {
+      const s = { ...form, connector_host: form.connector_host || form.host }
+      const result = await api.testSource(s)
+      setTestState(result.ok ? { state: 'ok' } : { state: 'error', error: result.error })
+    } catch (e) {
+      setTestState({ state: 'error', error: String(e) })
+    }
+  }
 
   const handleSave = async () => {
     const s = { ...form, connector_host: form.connector_host || form.host }
@@ -117,7 +131,7 @@ export default function Sources() {
         ) : (
           <table className="data-table data-table-clickable">
             <thead>
-              <tr><th>Name</th><th>Type</th><th>Host</th><th>Database</th><th>Schemas</th><th></th></tr>
+              <tr><th>Name</th><th>Type</th><th>Host</th><th>Database</th><th>Schemas</th><th>Tenant</th><th></th></tr>
             </thead>
             <tbody>
               {sources.map(s => (
@@ -127,6 +141,9 @@ export default function Sources() {
                   <td className="text-muted">{s.host}:{s.port}</td>
                   <td>{s.database}</td>
                   <td className="text-muted">{inspectBusy === s.name ? 'Connecting…' : s.schemas.join(', ')}</td>
+                  <td className="text-muted">
+                    {s.tenant_id ? <span className="badge badge-muted">{s.tenant_name || s.tenant_id}</span> : '—'}
+                  </td>
                   <td>
                     <div style={{ display: 'flex', gap: 6 }} onClick={e => e.stopPropagation()}>
                       <button
@@ -260,9 +277,41 @@ export default function Sources() {
                   placeholder="public, hr, finance"
                 />
               </Field>
+
+              <Field label="Tenant ID">
+                <input
+                  value={form.tenant_id ?? ''}
+                  onChange={e => setForm(f => ({ ...f, tenant_id: e.target.value }))}
+                  placeholder="optional — which tenant owns this database"
+                />
+              </Field>
+
+              <Field label="Tenant name">
+                <input
+                  value={form.tenant_name ?? ''}
+                  onChange={e => setForm(f => ({ ...f, tenant_name: e.target.value }))}
+                  placeholder="optional — human-readable tenant name"
+                />
+              </Field>
             </div>
 
-            <div className="modal-footer">
+            <div className="modal-footer" style={{ flexWrap: 'wrap', gap: 8 }}>
+              {testState.state === 'ok' && (
+                <span style={{ color: 'var(--success)', fontSize: 13 }}>✓ Connection succeeded</span>
+              )}
+              {testState.state === 'error' && (
+                <span style={{ color: 'var(--danger)', fontSize: 13 }} title={testState.error}>
+                  ✕ {testState.error}
+                </span>
+              )}
+              <div style={{ flex: 1 }} />
+              <button
+                className="btn btn-secondary"
+                onClick={handleTestConnection}
+                disabled={testState.state === 'testing' || !form.host || !form.database || !form.user}
+              >
+                {testState.state === 'testing' ? 'Testing…' : 'Test Connection'}
+              </button>
               <button className="btn btn-ghost" onClick={closeModal}>Cancel</button>
               <button
                 className="btn btn-primary"

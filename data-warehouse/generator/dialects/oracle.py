@@ -137,18 +137,32 @@ class OracleDialect(BaseDialect):
             'database.password':        s['password'],
             'database.dbname':          s['database'],
             'database.server.name':     safe,
-            'snapshot.mode':            extra.get('snapshot_mode', 'initial'),
+            # Debezium's initial snapshot always walks schema/DDL for every table
+            # in the database instance, regardless of schema.include.list — that
+            # setting only filters which tables get row-data + change events, not
+            # which get scanned for schema history (LogMiner needs full-DB schema
+            # context to parse the shared redo log). 'schema_only' skips the
+            # redundant full row-data re-snapshot on top of that unavoidable walk —
+            # appropriate here since generator/bulk_load.py already loaded historical
+            # row data directly. Use 'initial' only for a source with no prior bulk load.
+            'snapshot.mode':            extra.get('snapshot_mode', 'schema_only'),
             'decimal.handling.mode':    'double',
             'time.precision.mode':      'connect',
             'log.mining.strategy':      extra.get('log_mining_strategy', 'online_catalog'),
-            # Limit ALL_OBJECTS scan to only declared schemas; prevents scanning
-            # other schemas the user can see (e.g. TQ_FMS when capturing TQ_GIS)
+            # Filters which tables get captured/streamed (not what gets schema-scanned — see above).
             'schema.include.list':      ','.join(sc.upper() for sc in schemas),
             # Large fetch size reduces JDBC round-trips when reading table rows
             'snapshot.fetch.size':      str(int(extra.get('snapshot_fetch_size', 50000))),
             # Oracle connector requires a Kafka-backed schema history store
             'schema.history.internal.kafka.bootstrap.servers': 'kafka:9092',
             'schema.history.internal.kafka.topic':             f'schema-history.{safe}',
+            # Without this, the schema-history walk above captures DDL for every table
+            # in the database instance (all schemas), not just table.include.list —
+            # this is what makes the walk so slow on a large multi-module instance.
+            # Trade-off: adding a table to capture later that wasn't in the original
+            # list requires a manual reset (stop connector, delete schema-history
+            # topic, snapshot.mode=recovery, add table, restart) instead of a live edit.
+            'schema.history.internal.store.only.captured.tables.ddl': 'true',
         }
         # Multitenant (CDB/PDB) setup
         if 'pdb_name' in extra:

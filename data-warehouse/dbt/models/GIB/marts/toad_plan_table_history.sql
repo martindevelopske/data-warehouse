@@ -35,6 +35,7 @@ SELECT
   projection,
   time,
   qblock_name,
+  other_xml,
   is_deleted,
   changed_at AS valid_from,
   COALESCE(

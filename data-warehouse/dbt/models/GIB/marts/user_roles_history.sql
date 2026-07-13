@@ -2,6 +2,8 @@
 SELECT
   ur_usr_id,
   ur_rol_id,
+  ur_cr_date,
+  ur_usr_rol_status,
   is_deleted,
   changed_at AS valid_from,
   COALESCE(

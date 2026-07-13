@@ -72,6 +72,15 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; f
 /* ── Two-col layout ─────────────────────────────────────────────────────────── */
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 
+/* ── Dashboard main + sidebar layout ───────────────────────────────────────── */
+.dashboard-layout { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: start; }
+.dashboard-main { min-width: 0; }
+.dashboard-aside { position: sticky; top: 20px; }
+@media (max-width: 900px) {
+  .dashboard-layout { grid-template-columns: 1fr; }
+  .dashboard-aside { position: static; }
+}
+
 /* ── Connector list (dashboard) ──────────────────────────────────────────────── */
 .connector-list { list-style: none; }
 .connector-row { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--border); }
@@ -102,6 +111,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; f
 .status-dot.green { background: var(--success); box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
 .status-dot.red   { background: var(--error);   box-shadow: 0 0 0 3px rgba(239,68,68,.2); }
 
+.live-indicator { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.status-dot.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(34,197,94,.5); }
+  70%  { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+  100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+}
+
 /* ── Badges ─────────────────────────────────────────────────────────────────── */
 .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .badge-success { background: #dcfce7; color: #166534; }
@@ -119,6 +136,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; f
 
 /* ── Tables ─────────────────────────────────────────────────────────────────── */
 .table-wrap { overflow-x: auto; }
+.table-wrap.scroll-y { max-height: 480px; overflow-y: auto; }
+.row-fresh { animation: row-flash 2s ease-out; }
+@keyframes row-flash {
+  from { background: rgba(34,197,94,.16); }
+  to   { background: transparent; }
+}
 .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .data-table th { padding: 10px 16px; text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .data-table td { padding: 11px 16px; border-bottom: 1px solid var(--border); }
@@ -174,6 +197,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; f
 .modal-footer { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; border-top: 1px solid var(--border); gap: 10px; }
 .preview-wrap { max-height: 60vh; overflow: auto; }
 
+/* ── Context menu ──────────────────────────────────────────────────────────── */
+.context-menu { position: fixed; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); z-index: 200; padding: 4px; min-width: 160px; }
+.context-menu button { display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; font-size: 13px; border-radius: 6px; cursor: pointer; }
+.context-menu button:hover { background: #eef3fa; }
+
 /* ── Log output ─────────────────────────────────────────────────────────────── */
 .log-output { background: #0f172a; color: #94a3b8; font-family: 'Monaco', 'Menlo', monospace; font-size: 12px; padding: 14px 16px; max-height: 320px; overflow-y: auto; line-height: 1.6; border-radius: 0 0 var(--radius) var(--radius); }
 .log-section { color: #60a5fa; font-weight: 600; margin-top: 4px; }
@@ -199,94 +227,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; f
   padding: 12px 16px; margin-bottom: 12px; color: #b91c1c; font-size: 13px;
 }
 .query-error pre { margin-top: 6px; white-space: pre-wrap; word-break: break-all; font-size: 12px; }
-
-/* ── Sidebar badge ─────────────────────────────────────────────────────────── */
-.nav-badge {
-  background: var(--warning); color: #fff;
-  font-size: 10px; font-weight: 700; line-height: 1;
-  padding: 2px 6px; border-radius: 99px; min-width: 18px; text-align: center;
-}
-
-/* ── Inline banner ─────────────────────────────────────────────────────────── */
-.inline-banner {
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 14px; border-radius: var(--radius);
-  font-size: 13px; margin-bottom: 16px;
-}
-.inline-banner-info  { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
-.inline-banner-error { background: #fff5f5; border: 1px solid #fecaca; color: #991b1b; }
-.banner-link { background: none; border: none; cursor: pointer; color: inherit; font-weight: 600; text-decoration: underline; padding: 0; font-size: inherit; }
-.banner-close { margin-left: auto; background: none; border: none; cursor: pointer; color: inherit; opacity: .6; font-size: 13px; padding: 0; }
-.banner-close:hover { opacity: 1; }
-
-/* ── Notification list ─────────────────────────────────────────────────────── */
-.notif-list { display: flex; flex-direction: column; gap: 14px; }
-
-.notif-card {
-  background: var(--card); border-radius: var(--radius);
-  border: 1px solid var(--border); border-left-width: 4px;
-  box-shadow: var(--shadow); padding: 16px 18px;
-}
-.notif-waiting    { border-left-color: var(--accent); }
-.notif-propagated { border-left-color: var(--success); }
-.notif-error      { border-left-color: var(--error); }
-
-.notif-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.notif-title  { font-weight: 600; font-size: 14px; flex: 1; }
-.notif-time   { font-size: 12px; color: var(--muted); }
-
-.notif-body   { margin-bottom: 14px; }
-.notif-changed  { font-size: 13px; color: var(--text); margin-bottom: 4px; }
-.notif-sub      { font-size: 12px; color: var(--muted); }
-.notif-error-text { color: var(--error); }
-
-.notif-spinner { display: inline-block; animation: spin 1.2s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* ── Simulated email ─────────────────────────────────────────────────────── */
-.sim-email {
-  margin-top: -6px; border: 1px solid var(--border); border-top: none;
-  border-radius: 0 0 var(--radius) var(--radius);
-  background: #f8fafc; overflow: hidden;
-}
-.sim-email-header {
-  display: flex; align-items: flex-start; gap: 12px;
-  padding: 12px 16px; border-bottom: 1px solid var(--border);
-  background: #fff;
-}
-.sim-email-icon { font-size: 20px; color: var(--muted); margin-top: 2px; flex-shrink: 0; }
-.sim-email-meta { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.sim-email-from { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); }
-.sim-email-label {
-  font-size: 10px; font-weight: 600; color: var(--muted);
-  text-transform: uppercase; letter-spacing: .05em; width: 28px; flex-shrink: 0;
-}
-.sim-email-subject { font-size: 13px; font-weight: 600; color: var(--text); margin-top: 6px; }
-.sim-email-badge {
-  font-size: 10px; font-weight: 600; color: var(--muted);
-  border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px;
-  flex-shrink: 0; align-self: flex-start; margin-top: 2px;
-}
-.sim-email-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-size: 12.5px; line-height: 1.7; color: var(--text);
-  padding: 14px 16px; margin: 0; white-space: pre-wrap; word-break: break-word;
-}
-
-/* ── Pipeline progress track ─────────────────────────────────────────────── */
-.notif-pipeline {
-  display: flex; align-items: center; gap: 0;
-  padding-top: 10px; border-top: 1px solid var(--border);
-}
-.notif-step { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 0 0 auto; }
-.notif-step-dot {
-  width: 10px; height: 10px; border-radius: 50%;
-  background: var(--border); border: 2px solid var(--border);
-  transition: background .3s, border-color .3s;
-}
-.notif-step-dot.done { background: var(--success); border-color: var(--success); }
-.notif-step-label { font-size: 10px; color: var(--muted); white-space: nowrap; }
-.notif-pipe-line { flex: 1; height: 2px; background: var(--border); margin-bottom: 14px; }
 
 /* ── Misc ─────────────────────────────────────────────────────────────────── */
 .empty { padding: 24px; color: var(--muted); text-align: center; font-size: 13px; }

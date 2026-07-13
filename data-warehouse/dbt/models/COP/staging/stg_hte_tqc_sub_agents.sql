@@ -1,0 +1,41 @@
+-- source: COP.tq_crm.hte_tqc_sub_agents  topic: COP_tq_crm_reference
+SELECT DISTINCT
+  if(JSONHas(if(op = 'd', before_data, after_data), 'RN_'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'RN_'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'rn_')) AS rn_,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_BBR_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'SA_BBR_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_bbr_code')) AS sa_bbr_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_CHECK_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_CHECK_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_check_date')) AS sa_check_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'SA_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_code')) AS sa_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_COU_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'SA_COU_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_cou_code')) AS sa_cou_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_DATE_CREATED'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_DATE_CREATED'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_date_created')) AS sa_date_created,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_ID_NO'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'SA_ID_NO'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_id_no')) AS sa_id_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_INV_EXP_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_INV_EXP_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_inv_exp_date')) AS sa_inv_exp_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_MODIFIED_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_MODIFIED_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_modified_date')) AS sa_modified_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_ORG_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'SA_ORG_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_org_code')) AS sa_org_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_STATUS_EFF_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_STATUS_EFF_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_status_eff_date')) AS sa_status_eff_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_TWN_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'SA_TWN_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_twn_code')) AS sa_twn_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_USR_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'SA_USR_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'sa_usr_code')) AS sa_usr_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA__VAT_APPLICABLE'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA__VAT_APPLICABLE'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa__vat_applicable')) AS sa__vat_applicable,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_ACC_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_ACC_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_acc_no')) AS sa_acc_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_AGENT_COMMISSION'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_AGENT_COMMISSION'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_agent_commission')) AS sa_agent_commission,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_AUTHORISED'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_AUTHORISED'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_authorised')) AS sa_authorised,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_BANK_ACC_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_BANK_ACC_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_bank_acc_no')) AS sa_bank_acc_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_BRN_CODE'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_BRN_CODE'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_brn_code')) AS sa_brn_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_COUNTRY'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_COUNTRY'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_country')) AS sa_country,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_CREATED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_CREATED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_created_by')) AS sa_created_by,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_EMAIL_ADDRESS'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_EMAIL_ADDRESS'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_email_address')) AS sa_email_address,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_INVITE_CODE'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_INVITE_CODE'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_invite_code')) AS sa_invite_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_MODIFIED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_MODIFIED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_modified_by')) AS sa_modified_by,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_NAME'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_NAME'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_name')) AS sa_name,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_PHYSICAL_ADDRESS'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_PHYSICAL_ADDRESS'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_physical_address')) AS sa_physical_address,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_PIN'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_PIN'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_pin')) AS sa_pin,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_POSTAL_ADDRESS'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_POSTAL_ADDRESS'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_postal_address')) AS sa_postal_address,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_REG_CODE'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_REG_CODE'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_reg_code')) AS sa_reg_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_SHT_DESC'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_SHT_DESC'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_sht_desc')) AS sa_sht_desc,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_status')) AS sa_status,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SA_TEL1'), JSONExtractString(if(op = 'd', before_data, after_data), 'SA_TEL1'), JSONExtractString(if(op = 'd', before_data, after_data), 'sa_tel1')) AS sa_tel1,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.COP_tq_crm_reference
+WHERE lower(source_table) = 'hte_tqc_sub_agents'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

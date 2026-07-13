@@ -1,4 +1,4 @@
--- source: CRM.tq_crm.hte_gin_participations  topic: CRM_tq_crm_reference
+-- source: GIB.tq_gis.hte_gin_participations  topic: GIB_tq_gis_reference
 SELECT DISTINCT
   JSONExtractFloat(if(op = 'd', before_data, after_data), 'part_acpr_code') AS part_acpr_code,
   JSONExtractFloat(if(op = 'd', before_data, after_data), 'part_agnt_agent_code') AS part_agnt_agent_code,
@@ -55,7 +55,7 @@ SELECT DISTINCT
   op = 'd'                                                               AS is_deleted,
   op,
   toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
-FROM raw.CRM_tq_crm_reference
+FROM raw.GIB_tq_gis_reference
 WHERE source_table = 'hte_gin_participations'
   AND op IN ('c', 'u', 'd', 'r')
   AND (after_data != '' OR before_data != '')

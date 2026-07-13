@@ -2,6 +2,21 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import type { ConnectorInfo } from '../types'
 
+// Kafka Connect models connector state and task state independently — a
+// connector can stay "RUNNING" (the coordinator/config is alive) even after
+// its actual task has crashed and shows "FAILED" (no data is moving). Only
+// checking connector.state reports green for a connector that has actually
+// stopped processing.
+function connectorHealth(info: ConnectorInfo): { label: string; ok: boolean } {
+  const connState = info.status?.connector?.state ?? 'UNKNOWN'
+  const tasks = info.status?.tasks ?? []
+  if (connState !== 'RUNNING') return { label: connState, ok: false }
+  const badTask = tasks.find(t => t.state !== 'RUNNING')
+  if (badTask) return { label: badTask.state, ok: false }
+  if (tasks.length === 0) return { label: 'NO TASKS', ok: false }
+  return { label: 'RUNNING', ok: true }
+}
+
 export default function Connectors() {
   const [connectors, setConn] = useState<Record<string, ConnectorInfo>>({})
   const [loading, setLoading] = useState(true)
@@ -49,17 +64,16 @@ export default function Connectors() {
       ) : (
         <div className="connector-cards">
           {entries.map(([name, info]) => {
-            const state   = info.status?.connector?.state ?? 'UNKNOWN'
             const tasks   = info.status?.tasks ?? []
             const running = tasks.filter(t => t.state === 'RUNNING').length
-            const isOk    = state === 'RUNNING'
+            const { label, ok: isOk } = connectorHealth(info)
 
             return (
               <div key={name} className={`connector-card ${isOk ? '' : 'connector-card-error'}`}>
                 <div className="connector-card-header">
                   <span className={`status-dot ${isOk ? 'green' : 'red'}`} />
                   <h3>{name}</h3>
-                  <span className={`badge ${isOk ? 'badge-success' : 'badge-error'}`}>{state}</span>
+                  <span className={`badge ${isOk ? 'badge-success' : 'badge-error'}`}>{label}</span>
                 </div>
 
                 <div className="connector-meta-grid">

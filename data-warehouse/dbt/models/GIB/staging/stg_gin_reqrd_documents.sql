@@ -1,4 +1,4 @@
--- source: CRM.tq_crm.gin_reqrd_documents  topic: CRM_tq_crm_reference
+-- source: GIB.tq_gis.gin_reqrd_documents  topic: GIB_tq_gis_reference
 SELECT DISTINCT
   JSONExtractFloat(if(op = 'd', before_data, after_data), 'rdoc_id')   AS rdoc_id,
   JSONExtractString(if(op = 'd', before_data, after_data), 'rdoc_sht_desc') AS rdoc_sht_desc,
@@ -14,10 +14,11 @@ SELECT DISTINCT
   JSONExtractString(if(op = 'd', before_data, after_data), 'rdoc_valid_prd_type') AS rdoc_valid_prd_type,
   JSONExtractString(if(op = 'd', before_data, after_data), 'rdoc_date_submitted') AS rdoc_date_submitted,
   JSONExtractString(if(op = 'd', before_data, after_data), 'rdoc_date_received') AS rdoc_date_received,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'rdoc_ed_code') AS rdoc_ed_code,
   op = 'd'                                                               AS is_deleted,
   op,
   toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
-FROM raw.CRM_tq_crm_reference
+FROM raw.GIB_tq_gis_reference
 WHERE source_table = 'gin_reqrd_documents'
   AND op IN ('c', 'u', 'd', 'r')
   AND (after_data != '' OR before_data != '')

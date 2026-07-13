@@ -1,4 +1,4 @@
-import type { Source, Status, ConnectorInfo, Table, Topic, Event, Preview, SourceSchema, LoadableTable, Policy, PoliciesResponse, PolicyVersion } from './types'
+import type { Source, Status, ConnectorInfo, Table, Topic, Event, Preview, SourceSchema, LoadableTable } from './types'
 
 async function req<T>(path: string, opts?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, { headers: { 'Content-Type': 'application/json' }, ...opts })
@@ -13,6 +13,7 @@ export const api = {
   updateSource:      (name: string, s: Source) => req<Source>(`/sources/${name}`, { method: 'PUT', body: JSON.stringify(s) }),
   deleteSource:      (name: string)          => req<void>(`/sources/${name}`, { method: 'DELETE' }),
   inspectSource:     (name: string)                                => req<SourceSchema[]>(`/sources/${name}/inspect`, { method: 'POST' }),
+  testSource:        (s: Source)                                   => req<{ ok: boolean; error?: string }>('/sources/test', { method: 'POST', body: JSON.stringify(s) }),
   loadableTables:    (name: string)                                => req<LoadableTable[]>(`/sources/${name}/loadable-tables`),
   bulkLoad:          (name: string, tables: string[])             => req<void>(`/sources/${name}/bulk-load`, { method: 'POST', body: JSON.stringify({ tables }) }),
   sourceColumns:     (name: string, schema: string, table: string) => req<{ columns: Array<{name:string;type:string}>; pk: string }>(`/sources/${name}/columns`, { method: 'POST', body: JSON.stringify({ schema, table }) }),
@@ -28,7 +29,8 @@ export const api = {
   },
   topics:            ()                      => req<Topic[]>('/topics'),
   recentEvents:      ()                      => req<Event[]>('/events/recent'),
-  policies:          ()                      => req<PoliciesResponse>('/policies'),
-  updatePolicy:      (id: number, p: Policy) => req<{ ok: boolean }>(`/policies/${id}`, { method: 'PUT', body: JSON.stringify(p) }),
-  policyVersion:     (id: number)            => req<PolicyVersion>(`/policies/${id}/version`),
+  eventDetail:       (landingTable: string, sourceTable: string, tsMs: string | number) =>
+    req<{ op: string; before: Record<string, unknown> | null; after: Record<string, unknown> | null }>(
+      `/events/detail?landingTable=${encodeURIComponent(landingTable)}&sourceTable=${encodeURIComponent(sourceTable)}&tsMs=${encodeURIComponent(tsMs)}`
+    ),
 }

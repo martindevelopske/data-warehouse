@@ -14,6 +14,7 @@ SELECT
   rdoc_valid_prd_type,
   rdoc_date_submitted,
   rdoc_date_received,
+  rdoc_ed_code,
   is_deleted,
   changed_at AS valid_from,
   COALESCE(

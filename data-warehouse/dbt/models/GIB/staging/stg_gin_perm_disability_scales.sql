@@ -4,6 +4,8 @@ SELECT DISTINCT
   JSONExtractString(if(op = 'd', before_data, after_data), 'pds_sht_desc') AS pds_sht_desc,
   JSONExtractString(if(op = 'd', before_data, after_data), 'pds_injury_desc') AS pds_injury_desc,
   JSONExtractFloat(if(op = 'd', before_data, after_data), 'pds_injury_pct') AS pds_injury_pct,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'pds_organization_code') AS pds_organization_code,
+  JSONExtractFloat(if(op = 'd', before_data, after_data), 'glt_version') AS glt_version,
   op = 'd'                                                               AS is_deleted,
   op,
   toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at

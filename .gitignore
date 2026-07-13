@@ -19,6 +19,9 @@ data-warehouse/generated/
 # Source credentials — copy sources.example.yml and fill in your values
 data-warehouse/generator/sources.yml
 
+# Cube.dev runtime cache (RocksDB metastore/cachestore)
+data-warehouse/cube/.cubestore/
+
 # IDE
 .idea/
 .vscode/

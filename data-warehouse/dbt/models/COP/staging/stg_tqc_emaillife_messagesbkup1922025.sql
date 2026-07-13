@@ -1,0 +1,42 @@
+-- source: COP.tq_crm.tqc_emaillife_messagesbkup1922025  topic: COP_tq_crm_reference
+SELECT DISTINCT
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'EMAIL_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_code')) AS email_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_SYS_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'EMAIL_SYS_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_sys_code')) AS email_sys_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_SYS_MODULE'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_SYS_MODULE'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_sys_module')) AS email_sys_module,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_CLNT_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'EMAIL_CLNT_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_clnt_code')) AS email_clnt_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_AGN_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'EMAIL_AGN_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_agn_code')) AS email_agn_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_POL_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'EMAIL_POL_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_pol_code')) AS email_pol_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_POL_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_POL_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_pol_no')) AS email_pol_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_CLM_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_CLM_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_clm_no')) AS email_clm_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_QUOT_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'EMAIL_QUOT_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_quot_code')) AS email_quot_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_ADDRESS'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_ADDRESS'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_address')) AS email_address,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_SUBJ'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_SUBJ'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_subj')) AS email_subj,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_MSG'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_MSG'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_msg')) AS email_msg,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_status')) AS email_status,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_PREPARED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_PREPARED_BY'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_prepared_by')) AS email_prepared_by,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_PREPARED_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_PREPARED_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_prepared_date')) AS email_prepared_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_SEND_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_SEND_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_send_date')) AS email_send_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_FROM'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_FROM'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_from')) AS email_from,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_USR_CODE'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_USR_CODE'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_usr_code')) AS email_usr_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_SENT_RESPONSE'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_SENT_RESPONSE'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_sent_response')) AS email_sent_response,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_QUOT_NO'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'EMAIL_QUOT_NO'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_quot_no')) AS email_quot_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_SENDER_ADDRES'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_SENDER_ADDRES'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_sender_addres')) AS email_sender_addres,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_TO_SEND_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_TO_SEND_DATE'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_to_send_date')) AS email_to_send_date,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_TO_SEND_DT'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_TO_SEND_DT'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_to_send_dt')) AS email_to_send_dt,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_HTML_MSG'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_HTML_MSG'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_html_msg')) AS email_html_msg,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_IS_HTML'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_IS_HTML'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_is_html')) AS email_is_html,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_CC_MAIL'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_CC_MAIL'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_cc_mail')) AS email_cc_mail,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_RPT_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'EMAIL_RPT_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_rpt_code')) AS email_rpt_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_ENDR_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'EMAIL_ENDR_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_endr_code')) AS email_endr_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_PROD_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'EMAIL_PROD_CODE'), JSONExtractFloat(if(op = 'd', before_data, after_data), 'email_prod_code')) AS email_prod_code,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_DATE_FROM'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_DATE_FROM'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_date_from')) AS email_date_from,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_DATE_TO'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_DATE_TO'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_date_to')) AS email_date_to,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'EMAIL_REG_ID_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'EMAIL_REG_ID_NO'), JSONExtractString(if(op = 'd', before_data, after_data), 'email_reg_id_no')) AS email_reg_id_no,
+  if(JSONHas(if(op = 'd', before_data, after_data), 'SMS_DELIVERY_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'SMS_DELIVERY_STATUS'), JSONExtractString(if(op = 'd', before_data, after_data), 'sms_delivery_status')) AS sms_delivery_status,
+  op = 'd'                                                               AS is_deleted,
+  op,
+  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
+FROM raw.COP_tq_crm_reference
+WHERE lower(source_table) = 'tqc_emaillife_messagesbkup1922025'
+  AND op IN ('c', 'u', 'd', 'r')
+  AND (after_data != '' OR before_data != '')

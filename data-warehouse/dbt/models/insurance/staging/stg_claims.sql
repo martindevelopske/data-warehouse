@@ -9,6 +9,6 @@ SELECT DISTINCT
   op,
   toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at
 FROM raw.insurance_public_reference
-WHERE source_table = 'claims'
+WHERE lower(source_table) = 'claims'
   AND op IN ('c', 'u', 'd', 'r')
   AND (after_data != '' OR before_data != '')

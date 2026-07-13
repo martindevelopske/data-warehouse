@@ -63,18 +63,28 @@ def quote_col(name: str) -> str:
 
 # ── Type → ClickHouse JSON extractor ─────────────────────────────────────────
 
-def json_extractor(col: str, normalised_type: str) -> str:
+def json_extractor(json_key: str, normalised_type: str, alt_key: str = None) -> str:
+    """json_key must match the JSON payload's actual key casing. alt_key is an
+    optional fallback casing to check if json_key isn't present in a given row —
+    needed because different ingestion paths for the same raw table can write
+    differently-cased keys for the same column (e.g. our own bulk_load.py always
+    lowercases column names, while Debezium's Oracle CDC preserves the DB's
+    native uppercase identifiers) — ClickHouse's JSONExtract* is an exact,
+    case-sensitive key match, so a single casing can silently miss half the rows."""
     src = "if(op = 'd', before_data, after_data)"
-    mapping = {
-        'integer':          f"JSONExtractInt({src}, '{col}')",
-        'bigint':           f"JSONExtractInt({src}, '{col}')",
-        'smallint':         f"JSONExtractInt({src}, '{col}')",
-        'numeric':          f"JSONExtractFloat({src}, '{col}')",
-        'real':             f"JSONExtractFloat({src}, '{col}')",
-        'double precision': f"JSONExtractFloat({src}, '{col}')",
-        'boolean':          f"JSONExtractUInt({src}, '{col}')",
+    fn_map = {
+        'integer':          'JSONExtractInt',
+        'bigint':           'JSONExtractInt',
+        'smallint':         'JSONExtractInt',
+        'numeric':          'JSONExtractFloat',
+        'real':             'JSONExtractFloat',
+        'double precision': 'JSONExtractFloat',
+        'boolean':          'JSONExtractUInt',
     }
-    return mapping.get(normalised_type, f"JSONExtractString({src}, '{col}')")
+    fn = fn_map.get(normalised_type, 'JSONExtractString')
+    if alt_key and alt_key != json_key:
+        return f"if(JSONHas({src}, '{json_key}'), {fn}({src}, '{json_key}'), {fn}({src}, '{alt_key}'))"
+    return f"{fn}({src}, '{json_key}')"
 
 # ── Introspect one source ─────────────────────────────────────────────────────
 
@@ -141,6 +151,13 @@ def gen_debezium(source: dict, catalog: dict) -> None:
         if 'slot.name' in base:
             base['slot.name'] = f"deb_{safe}"
 
+        # Override schema history topic to be per-connector (Oracle-specific, ignored by
+        # other DBs). Debezium requires a dedicated schema history topic per connector —
+        # sharing one across multiple connectors (e.g. our high/medium/low/reference
+        # buckets for the same source) is unsupported and can corrupt the history.
+        if 'schema.history.internal.kafka.topic' in base:
+            base['schema.history.internal.kafka.topic'] = f'schema-history.{safe}'
+
         config = {
             "name": f"connector_{safe}",
             "config": {
@@ -150,10 +167,14 @@ def gen_debezium(source: dict, catalog: dict) -> None:
                 "table.include.list": ','.join(
                     f"{schema}.{t}" for t in tables
                 ),
-                # Route all per-table topics → one topic per source+schema+vol_class
+                # Route all per-table topics → one topic per source+schema+vol_class.
+                # (?i) case-insensitive: some DBs (e.g. Oracle) put the schema in the
+                # topic name in its native uppercase form regardless of how we wrote
+                # it in sources.yml/schemas.yml, so a case-sensitive match here would
+                # silently never fire and every record would fall through unrouted.
                 "transforms": "router,unwrap",
                 "transforms.router.type": "io.debezium.transforms.ByLogicalTableRouter",
-                "transforms.router.topic.regex": f"{prefix}\\.{schema}\\..+",
+                "transforms.router.topic.regex": f"(?i){prefix}\\.{schema}\\..+",
                 "transforms.router.topic.replacement": topic,
                 # Flatten envelope; embed __op, __ts_ms, __before, __table
                 "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
@@ -163,6 +184,17 @@ def gen_debezium(source: dict, catalog: dict) -> None:
                 "key.converter.schemas.enable": "false",
                 "value.converter": "org.apache.kafka.connect.json.JsonConverter",
                 "value.converter.schemas.enable": "false",
+                # Buckets that multiplex many tables' schemas through one connector task
+                # (chiefly `reference`, which can carry thousands) hit a known Debezium/
+                # Kafka Connect bug where ExtractNewRecordState's internal schema cache for
+                # add.fields gets confused across that many distinct table schemas, throwing
+                # "Struct schemas do not match" and killing the WHOLE task — taking every
+                # other table in the bucket down with it, not just the offending record.
+                # errors.tolerance=all makes the framework skip and log just the one bad
+                # record instead, so streaming for the other thousands of tables continues.
+                "errors.tolerance": "all",
+                "errors.log.enable": "true",
+                "errors.log.include.messages": "true",
             }
         }
 
@@ -247,34 +279,60 @@ def gen_clickhouse_teardown(all_groups: dict) -> None:
 
 # ── Generate: dbt models ──────────────────────────────────────────────────────
 
-def gen_dbt(source_name: str, catalog: dict) -> None:
+def gen_dbt(source_name: str, catalog: dict, source_type: str = '', tenant_id: str = None) -> None:
     stg_dir  = DBT_DIR / 'models' / source_name / 'staging'
     mart_dir = DBT_DIR / 'models' / source_name / 'marts'
     stg_dir.mkdir(parents=True, exist_ok=True)
     mart_dir.mkdir(parents=True, exist_ok=True)
+
+    # Oracle rows can come from two different ingestion paths that write two
+    # different JSON key casings for the same column: Debezium's live CDC
+    # preserves Oracle's native uppercase identifiers, while our own
+    # bulk_load.py always lowercases column names. Try uppercase first (the
+    # ongoing/steady-state CDC path), falling back to lowercase (historical
+    # bulk-loaded rows) per-row via json_extractor's alt_key.
+    def json_key_for(col: str) -> str:
+        return col.upper() if source_type == 'oracle' else col
+
+    def json_alt_key_for(col: str):
+        return col if source_type == 'oracle' else None
 
     for (schema, table), meta in sorted(catalog.items()):
         vol_class  = meta['vol_class']
         raw_tbl    = f"raw.{source_name}_{schema}_{vol_class}"
         columns    = meta['columns']
         pk         = meta['pk']
-        model_name = safe_name(table)   # spaces → underscores for filenames / ref()
+        base_name  = safe_name(table)   # spaces → underscores for filenames / ref()
+        # dbt's ref() registry is flat by file basename project-wide, regardless of
+        # which directory a model lives in (this is exactly what caused the CRM/COP
+        # duplicate-model bug earlier). A tenant-tagged source's model name must
+        # therefore be globally unique — every tenant sharing an entity would
+        # otherwise produce identically-named models (e.g. every tenant's
+        # "gin_policies_history") and collide the moment a second tenant exists.
+        # Sources without a tenant_id (today's static sources) are unaffected.
+        model_name = f"{safe_name(source_name)}__{base_name}" if tenant_id else base_name
 
         # ── Staging model ─────────────────────────────────────────────────
         col_lines = []
         for col, dtype in columns:
-            expr = json_extractor(col, dtype)
+            expr = json_extractor(json_key_for(col), dtype, json_alt_key_for(col))
             col_lines.append(f"  {expr:<68} AS {quote_col(col)}")
+
+        tenant_col_line = f"  '{tenant_id}'" + " " * 61 + "AS tenant_id,\n" if tenant_id else ""
 
         stg_sql = (
             f"-- source: {source_name}.{schema}.{table}  topic: {source_name}_{schema}_{vol_class}\n"
             "SELECT DISTINCT\n"
             + ',\n'.join(col_lines)
-            + ",\n  op = 'd'                                                               AS is_deleted,\n"
+            + ",\n" + tenant_col_line
+            + "  op = 'd'                                                               AS is_deleted,\n"
             + "  op,\n"
             + "  toDateTime(toUInt64(ts_ms) / 1000)                               AS changed_at\n"
             + f"FROM {raw_tbl}\n"
-            + f"WHERE source_table = '{table}'\n"
+            # lower(): Oracle's __table field reflects the DB's native uppercase
+            # identifier casing, not our lowercase-normalized table name — a plain
+            # equality here would silently match zero rows for any Oracle source.
+            + f"WHERE lower(source_table) = '{table.lower()}'\n"
             + "  AND op IN ('c', 'u', 'd', 'r')\n"
             + "  AND (after_data != '' OR before_data != '')\n"
         )
@@ -282,7 +340,10 @@ def gen_dbt(source_name: str, catalog: dict) -> None:
 
         # ── Mart model ────────────────────────────────────────────────────
         other_cols  = [c for c, _ in columns if c != pk]
-        all_cols    = [pk] + other_cols
+        # tenant_id is a plain passthrough column here, not part of the SCD2
+        # PARTITION BY below — each tenant's own marts table only ever holds
+        # that tenant's rows anyway, so partitioning by pk alone stays correct.
+        all_cols    = [pk] + other_cols + (['tenant_id'] if tenant_id else [])
         select_body = ',\n'.join(f"  {quote_col(c)}" for c in all_cols)
 
         mart_sql = (
@@ -337,6 +398,44 @@ def gen_dbt_project(source_names: list) -> None:
     )
     (DBT_DIR / 'dbt_project.yml').write_text(content)
     print(f"  Wrote dbt/dbt_project.yml ({len(source_names)} source(s))")
+
+# ── Generate: consolidated cross-tenant dbt models ───────────────────────────
+
+def gen_consolidated_dbt(entity: str, tenant_source_names: list, table_names: list) -> None:
+    """
+    Additive, cross-tenant view: one model per logical table, UNIONing every
+    tenant's own marts history table for that entity. Every branch already
+    carries its own tenant_id literal column (from gen_dbt's tenant_id
+    handling), so no extra transform is needed here — this never touches any
+    per-tenant SCD2 logic, it just reads already-built marts tables.
+    """
+    mart_dir = DBT_DIR / 'models' / f'{entity}_consolidated' / 'marts'
+    mart_dir.mkdir(parents=True, exist_ok=True)
+
+    # Wipe stale consolidated models from a previous run — the tenant list or
+    # table set for this entity may have shrunk since the last generate.
+    for f in mart_dir.glob('*.sql'):
+        f.unlink()
+
+    for table in sorted(table_names):
+        base_name = safe_name(table)
+        # Prefixed by entity, same reasoning as gen_dbt's tenant_id model naming:
+        # dbt's ref() registry is flat by file basename project-wide, so an
+        # unprefixed "policies_history" here would collide with any other
+        # source's own model of the same table name (confirmed: it collided
+        # with the static `insurance` source's own policies_history.sql).
+        model_name = f"{safe_name(entity)}_consolidated__{base_name}"
+        branches = '\nUNION ALL\n'.join(
+            f"SELECT * FROM {{{{ ref('{safe_name(sn)}__{base_name}_history') }}}}"
+            for sn in sorted(tenant_source_names)
+        )
+        sql = (
+            f"-- consolidated across every {entity} tenant\n"
+            + branches + "\n"
+        )
+        (mart_dir / f"{model_name}_history.sql").write_text(sql)
+
+    print(f"  [dbt] {entity}_consolidated: {len(table_names)} model(s) across {len(tenant_source_names)} tenant(s)")
 
 # ── Generate: register shell script ──────────────────────────────────────────
 
@@ -394,6 +493,15 @@ def gen_register_script(all_groups: dict) -> None:
 def load_sources(path: Path) -> list:
     with open(path) as f:
         return yaml.safe_load(f)['sources']
+
+def save_sources(path: Path, sources_list: list) -> None:
+    """Add-or-update sources.yml's `sources` list while preserving every other
+    top-level key (e.g. `tenant_registry:`) — mirrors pipeline-ui's writeSources()."""
+    with open(path) as f:
+        doc = yaml.safe_load(f) or {}
+    doc['sources'] = sources_list
+    with open(path, 'w') as f:
+        yaml.dump(doc, f, sort_keys=False)
 
 def gen_clickhouse_source(source_name: str, groups: dict) -> None:
     """Write per-source setup_{name}.sql and teardown_{name}.sql."""
@@ -457,19 +565,62 @@ def main():
     parser = _ap.ArgumentParser()
     parser.add_argument('sources_file', nargs='?', default=str(Path(__file__).parent / 'sources.yml'))
     parser.add_argument('--source', default='', help='Only process this source by name')
+    parser.add_argument('--tenant-group', default='', metavar='ENTITY',
+                         help="Resolve every active tenant for this entity (e.g. GENERAL_INSURANCE) via "
+                              "tenant_registry.py, add-or-update them into sources.yml, and process just those. "
+                              "Requires --schemas.")
+    parser.add_argument('--list-tenants', default='', metavar='ENTITY',
+                         help='Print the tenant ids currently resolved for this entity as JSON and exit — no '
+                              'side effects. Used by the tenant-lifecycle watcher to cheaply detect changes '
+                              'without paying for a full generate. Requires --schemas.')
+    parser.add_argument('--schemas', default='',
+                         help='Comma-separated schema list to capture, required with --tenant-group/--list-tenants '
+                              '(e.g. TQ_GIS) — the registry has no notion of which schemas within a tenant\'s '
+                              'database this pipeline should capture, only the connection details.')
     args = parser.parse_args()
 
     sources_file = Path(args.sources_file)
-    sources = load_sources(sources_file)
+
+    if args.list_tenants:
+        import tenant_registry
+        schemas = [s.strip() for s in args.schemas.split(',') if s.strip()]
+        try:
+            resolved = tenant_registry.resolve_tenant_sources(args.list_tenants, schemas)
+        except RuntimeError as e:
+            print(f'ERROR: {e}', file=sys.stderr)
+            sys.exit(1)
+        print(json.dumps([s['tenant_id'] for s in resolved]))
+        return
+
+    all_sources = load_sources(sources_file)
+    sources = all_sources
     print(f"Loaded {len(sources)} source(s) from {sources_file}\n")
 
-    if args.source:
+    if args.tenant_group:
+        import tenant_registry
+        schemas = [s.strip() for s in args.schemas.split(',') if s.strip()]
+        try:
+            resolved = tenant_registry.resolve_tenant_sources(args.tenant_group, schemas)
+        except RuntimeError as e:
+            print(f'ERROR: {e}')
+            sys.exit(1)
+        print(f"Resolved {len(resolved)} tenant(s) for entity '{args.tenant_group}'\n")
+        # Add-or-update by name; never remove an entry this run didn't see — a
+        # transient registry hiccup shouldn't delete a tenant's configuration.
+        by_name = {s['name']: s for s in all_sources}
+        for s in resolved:
+            by_name[s['name']] = s
+        all_sources = list(by_name.values())
+        save_sources(sources_file, all_sources)
+        sources = resolved
+    elif args.source:
         sources = [s for s in sources if s['name'] == args.source]
         if not sources:
             print(f'ERROR: source "{args.source}" not found in sources.yml')
             sys.exit(1)
 
     all_groups = {}  # merged across all sources for ClickHouse + register script
+    entity_table_names = set()  # union of table names seen, for --tenant-group's consolidated view
 
     # Only wipe generated files for the sources being processed
     deb_out = OUT_DIR / 'debezium'
@@ -511,11 +662,17 @@ def main():
         gen_debezium(source, catalog)
 
         print(f"\n  Generating dbt models...")
-        gen_dbt(name, catalog)
+        gen_dbt(name, catalog, source['type'], source.get('tenant_id'))
 
         all_groups.update(groups)
+        entity_table_names.update(table for (_, table) in catalog.keys())
         # Always write per-source SQL
         gen_clickhouse_source(name, groups)
+
+    if args.tenant_group and sources:
+        print(f"\n{'─'*60}")
+        print(f"Generating consolidated cross-tenant dbt models for '{args.tenant_group}'...")
+        gen_consolidated_dbt(args.tenant_group, [s['name'] for s in sources], sorted(entity_table_names))
 
     print(f"\n{'─'*60}")
     print("Generating ClickHouse SQL (all sources)...")
@@ -526,7 +683,19 @@ def main():
     gen_register_script(all_groups)
 
     print("\nUpdating dbt_project.yml...")
-    gen_dbt_project([s['name'] for s in sources])
+    dbt_project_names = [s['name'] for s in all_sources]
+    # gen_dbt_project overwrites the file from exactly the list it's given, so
+    # every previously-onboarded entity's consolidated group must be included
+    # here too, not just the one (if any) this run touched — discovered by
+    # scanning for existing dbt/models/*_consolidated directories rather than
+    # tracked in separate state, so it self-heals regardless of run history.
+    consolidated_dir = DBT_DIR / 'models'
+    existing_consolidated = {d.name for d in consolidated_dir.glob('*_consolidated') if d.is_dir()} \
+        if consolidated_dir.exists() else set()
+    if args.tenant_group and sources:
+        existing_consolidated.add(f'{args.tenant_group}_consolidated')
+    dbt_project_names.extend(sorted(existing_consolidated))
+    gen_dbt_project(dbt_project_names)
 
     print(f"""
 Done.

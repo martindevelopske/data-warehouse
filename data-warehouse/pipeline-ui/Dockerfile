@@ -10,7 +10,7 @@ FROM node:20-slim
 RUN apt-get update -qq && \
     apt-get install -y --no-install-recommends python3 python3-pip python3-venv curl && \
     python3 -m venv /opt/venv && \
-    /opt/venv/bin/pip install --quiet dbt-clickhouse pyyaml psycopg2-binary && \
+    /opt/venv/bin/pip install --quiet dbt-clickhouse pyyaml psycopg2-binary oracledb && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 ENV PATH="/opt/venv/bin:$PATH"
 
